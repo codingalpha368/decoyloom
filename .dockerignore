@@ -1,0 +1,8 @@
+# The image needs the locked environment and application modules only.
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!src/
+!src/agent_honeypot/
+!src/agent_honeypot/*.py

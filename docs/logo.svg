@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="name">
+  <title id="name">Decoyloom — honeybee with a keyhole</title>
+  <rect x="1" y="1" width="126" height="126" rx="30" fill="#fff9eb"/>
+  <g fill="#ffb309">
+    <path d="M56 59 17 38 7 52l14 20h20z"/>
+    <path d="m72 59 39-21 10 14-14 20H87z"/>
+  </g>
+  <g fill="#0b1936">
+    <path d="M55 38 43 23h-9l-3-4 3-4h13l15 19zm18 0 12-15h9l3-4-3-4H81L66 34z"/>
+    <path d="M47 48V35l9-7h16l9 7v13l-6 4 20 12v34l-31 18-31-18V64l20-12z"/>
+  </g>
+  <path fill="#ffb309" d="m64 56 22 13v24l-22 13-22-13V69z"/>
+  <path fill="#0b1936" d="M59.6 83.8a9 9 0 1 1 8.8 0L72 96H56z"/>
+</svg>

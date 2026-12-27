@@ -1,0 +1,37 @@
+name: nq-control
+services:
+  control:
+    extends: {file: compose.yaml, service: control}
+    image: ${RELEASE_IMAGE:?}
+    build: !reset null
+    pull_policy: never
+    networks: !override [delivery, owner]
+    ports: !override ["127.0.0.1:8081:8081"]
+    secrets: !override [ingest_token,read_token,admin_token,pseudonym_salt]
+    environment:
+      DEPLOYMENT_PROFILE: internet
+      ALLOWED_HOSTS: localhost,127.0.0.1,::1,control
+      ALLOWED_ORIGINS: ""
+      JEV_ENABLED: "false"
+      TYPESAFE_API_KEY_FILE: ""
+      RETENTION_DAYS: "3"
+      MAX_EVENTS: "50000"
+  receiver:
+    extends: {file: deploy/split/relay.yaml, service: relay}
+    networks: [delivery, transfer]
+    depends_on:
+      control: {condition: service_healthy}
+    ports: ["${RECEIVER_IP:?}:9443:9443"]
+    volumes:
+      - ./deploy/split/receiver.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/split/post.conf:/etc/nginx/post.conf:ro
+      - ./secrets/link:/link:ro
+networks:
+  delivery: {internal: true}
+  transfer: {}
+  owner: {}
+secrets:
+  ingest_token: {file: ./secrets/ingest_token}
+  read_token: {file: ./secrets/read_token}
+  admin_token: {file: ./secrets/admin_token}
+  pseudonym_salt: {file: ./secrets/pseudonym_salt}

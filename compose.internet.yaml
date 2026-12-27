@@ -1,0 +1,24 @@
+# Isolated internet-facing overlay. Do not apply this until the hardening
+# checklist in docs/EXTERNAL_SENSOR.md is complete. This file does not publish
+# the control API and does not bind the decoy to a public address by itself.
+name: agent-honeypot
+services:
+  control:
+    environment:
+      DEPLOYMENT_PROFILE: internet
+      RETENTION_DAYS: "${RETENTION_DAYS:-3}"
+      MAX_EVENTS: "${MAX_EVENTS:-50000}"
+      JEV_PSEUDONYMIZE_IPS: "true"
+      JEV_MODEL: "${JEV_MODEL:-jev-1.16.0}"
+    ports: ["127.0.0.1:8081:8081"]
+  sensor:
+    environment:
+      DEPLOYMENT_PROFILE: internet
+      RATE_PER_MINUTE: "${RATE_PER_MINUTE:-30}"
+      DECOY_PERSONA: "${DECOY_PERSONA:-north-quay}"
+      DECOY_LATENCY_MS: "${DECOY_LATENCY_MS:-90}"
+      DECOY_LATENCY_JITTER_MS: "${DECOY_LATENCY_JITTER_MS:-40}"
+  ingress:
+    environment:
+      DEPLOYMENT_PROFILE: internet
+    ports: ["${SENSOR_BIND:-127.0.0.1}:8080:8080"]

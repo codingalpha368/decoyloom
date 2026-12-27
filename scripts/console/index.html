@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>North Quay · Observation desk</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>◩　North Quay</strong><span>LOCAL · READ-ONLY MCP</span
+      ><small id="state" role="status">Connecting…</small>
+    </header>
+    <main>
+      <div class="line">
+        <h1>Observation desk</h1>
+        <select id="range" aria-label="Time window">
+          <option value="15">Last 15 minutes</option>
+          <option selected value="60">Last hour</option>
+          <option value="1440">Last 24 hours</option>
+        </select>
+      </div>
+      <div id="delivery">Waiting for delivery status…</div>
+      <div id="forwarding" hidden></div>
+      <div id="labState" hidden></div>
+      <section id="counts"></section>
+      <div class="grid">
+        <article>
+          <h2>Activity over time</h2>
+          <canvas width="1000" height="155" id="trend" role="img"></canvas
+          ><small id="sample"></small>
+        </article>
+        <article>
+          <h2>Alerts by rule</h2>
+          <div id="rules"></div>
+        </article>
+      </div>
+      <article id="reports" hidden>
+        <h2>Recent investigations</h2>
+        <small
+          >Six latest sessions in the selected window · open a report for
+          retained history</small
+        >
+        <div id="reportList"></div>
+      </article>
+      <article id="matches" hidden>
+        <h2>Values seen across sessions</h2>
+        <small
+          >Latest five matches. Shared values do not establish a shared
+          operator.</small
+        >
+        <div id="recentLinks"></div>
+      </article>
+      <article>
+        <div class="line">
+          <h2>Live activity</h2>
+          <input
+            id="filter"
+            type="search"
+            placeholder="Filter recent events"
+            aria-label="Filter recent events"
+          /><button id="pause">Pause</button>
+        </div>
+        <small
+          >Select a row for session replay. All visitor input is untrusted.
+          Times in UTC.</small
+        >
+        <div class="line">
+          <button id="history">Browse from oldest retained</button
+          ><button id="next" hidden>Next 100</button>
+        </div>
+        <div id="feed"></div>
+      </article>
+      <footer>
+        Rule scores are heuristic, not probabilities. Identity, model and
+        authorization remain unverified.
+      </footer>
+    </main>
+    <dialog id="detail">
+      <div class="line">
+        <h2>Session replay</h2>
+        <button id="close">Close</button>
+      </div>
+      <article id="incident" hidden></article>
+      <article id="lab" hidden></article>
+      <article id="case" hidden></article>
+      <p id="label"></p>
+      <small id="signals"></small>
+      <small id="ttp"></small>
+      <p id="client"></p>
+      <article id="accounts" hidden></article>
+      <article id="workflows" hidden></article>
+      <article id="campaign" hidden></article>
+      <div id="sessionLinks"></div>
+      <article id="behavior" hidden></article>
+      <article>
+        <h2>Jev · advisory review</h2>
+        <p id="review"></p>
+        <small
+          >Rules determine the label and alerts. No model or operator has been
+          identified.</small
+        >
+      </article>
+      <div class="line">
+        <button id="play">Play</button><button id="more">Load next 100</button
+        ><button id="json">JSON</button><button id="csv">CSV</button>
+      </div>
+      <small id="scope"></small>
+      <div id="timeline"></div>
+    </dialog>
+  </body>
+</html>

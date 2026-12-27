@@ -1,0 +1,132 @@
+name: agent-honeypot
+services:
+  control:
+    build: .
+    image: agent-honeypot:0.1.0
+    command: [control, --host, 0.0.0.0, --supervise]
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    restart: unless-stopped
+    ports: ["127.0.0.1:8081:8081"]
+    environment:
+      DATABASE_PATH: /data/events.db
+      DECOY_ORG_NAME: "${DECOY_ORG_NAME:-}"
+      DECOY_PERSONA: "${DECOY_PERSONA:-north-quay}"
+      INGEST_TOKEN_FILE: /run/secrets/ingest_token
+      READ_TOKEN_FILE: /run/secrets/read_token
+      ADMIN_TOKEN_FILE: /run/secrets/admin_token
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1,::1,sensor,control}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      KNOWN_SCANNER_CIDRS: "${KNOWN_SCANNER_CIDRS:-}"
+      ARCHITECT_MODE: "${ARCHITECT_MODE:-off}"
+      ARCHITECT_INTERVAL_HOURS: "${ARCHITECT_INTERVAL_HOURS:-6}"
+      INVESTIGATOR_PROVIDER: "${INVESTIGATOR_PROVIDER:-off}"
+      INVESTIGATOR_HOURLY_BUDGET: "${INVESTIGATOR_HOURLY_BUDGET:-10}"
+      JEV_ENABLED: "${JEV_ENABLED:-false}"
+      TYPESAFE_API_KEY_FILE: /run/secrets/typesafe_api_key
+      JEV_MODEL: "${JEV_MODEL:-jev-1.16.0}"
+      JEV_HOURLY_BUDGET: "${JEV_HOURLY_BUDGET:-20}"
+      JEV_PSEUDONYMIZE_IPS: "${JEV_PSEUDONYMIZE_IPS:-true}"
+      PSEUDONYM_SALT_FILE: /run/secrets/pseudonym_salt
+      DEPLOYMENT_PROFILE: "${DEPLOYMENT_PROFILE:-local}"
+      RETENTION_DAYS: "${RETENTION_DAYS:-}"
+      MAX_EVENTS: "${MAX_EVENTS:-}"
+    secrets: [ingest_token, read_token, admin_token, typesafe_api_key, pseudonym_salt]
+    volumes: ["./data/control:/data"]
+    networks: [trap, outbound]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,noexec,nosuid"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 96
+    healthcheck:
+      test: [CMD, /app/.venv/bin/python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz')"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+  sensor:
+    image: agent-honeypot:0.1.0
+    command: [sensor, --host, 0.0.0.0, --supervise]
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    restart: unless-stopped
+    depends_on:
+      control: {condition: service_healthy}
+    environment:
+      COLLECTOR_URL: http://control:8081
+      SENSOR_ID: "${SENSOR_ID:-sensor-1}"
+      SPOOL_PATH: /data/spool.db
+      INGEST_TOKEN_FILE: /run/secrets/ingest_token
+      INGRESS_TOKEN_FILE: /run/secrets/ingress_token
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1,::1,sensor,control}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      DEPLOYMENT_PROFILE: "${DEPLOYMENT_PROFILE:-local}"
+      RATE_PER_MINUTE: "${RATE_PER_MINUTE:-}"
+      DECOY_ORG_NAME: "${DECOY_ORG_NAME:-}"
+      DECOY_PERSONA: "${DECOY_PERSONA:-north-quay}"
+      DECOY_LATENCY_MS: "${DECOY_LATENCY_MS:-80}"
+      DECOY_LATENCY_JITTER_MS: "${DECOY_LATENCY_JITTER_MS:-}"
+    secrets: [ingest_token, ingress_token]
+    volumes: ["./data/sensor:/data"]
+    networks: [trap]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,noexec,nosuid"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: [CMD, /app/.venv/bin/python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+  ingress:
+    image: agent-honeypot:0.1.0
+    command: [ingress, --host, 0.0.0.0, --supervise]
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    restart: unless-stopped
+    depends_on:
+      sensor: {condition: service_healthy}
+    ports: ["${SENSOR_BIND:-127.0.0.1}:8080:8080"]
+    environment:
+      INGRESS_TOKEN_FILE: /run/secrets/ingress_token
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1,::1,sensor,control}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      DEPLOYMENT_PROFILE: "${DEPLOYMENT_PROFILE:-local}"
+      DECOY_ORG_NAME: "${DECOY_ORG_NAME:-}"
+      DECOY_PERSONA: "${DECOY_PERSONA:-north-quay}"
+      TRUSTED_PROXY_CIDRS: "${TRUSTED_PROXY_CIDRS:-}"
+    secrets: [ingress_token]
+    networks: [trap, outbound]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: [CMD, /app/.venv/bin/python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+networks:
+  trap: {internal: true}
+  outbound: {}
+secrets:
+  ingest_token: {file: ./secrets/ingest_token}
+  read_token: {file: ./secrets/read_token}
+  admin_token: {file: ./secrets/admin_token}
+  ingress_token: {file: ./secrets/ingress_token}
+  typesafe_api_key: {file: ./secrets/typesafe_api_key}
+  pseudonym_salt: {file: ./secrets/pseudonym_salt}

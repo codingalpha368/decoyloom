@@ -1,0 +1,12 @@
+# Optional owner-granted ChatGPT plan. Only control can rotate this session.
+services:
+  control:
+    environment:
+      INVESTIGATOR_PROVIDER: chatgpt
+      INVESTIGATOR_MODEL: "${INVESTIGATOR_MODEL:?Select a ChatGPT model during sign-in}"
+    volumes:
+      - type: bind
+        source: ./secrets/chatgpt
+        target: /run/chatgpt
+        bind:
+          create_host_path: false

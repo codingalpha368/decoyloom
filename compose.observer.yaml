@@ -1,0 +1,10 @@
+# Optional control-only passive history for the private workstation.
+services:
+  control:
+    volumes:
+      - type: bind
+        source: ./observer
+        target: /run/observer
+        read_only: true
+        bind:
+          create_host_path: false

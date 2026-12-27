@@ -1,0 +1,35 @@
+name: north-quay-local
+services:
+  control:
+    image: ${RELEASE_IMAGE:?}
+    build: !reset null
+    pull_policy: never
+    networks: !override [collector, owner]
+    ports: !override ["127.0.0.1:8081:8081"]
+    secrets: !override [ingest_token, read_token, admin_token, pseudonym_salt, typesafe_api_key]
+    environment:
+      JEV_ENABLED: "${JEV_ENABLED:-false}"
+      JEV_HOURLY_BUDGET: "1"
+      JEV_MODEL: "jev-1.16.0"
+      JEV_PSEUDONYMIZE_IPS: "true"
+      TYPESAFE_API_KEY_FILE: /run/secrets/typesafe_api_key
+      ALLOWED_HOSTS: localhost,127.0.0.1,::1,control
+      ALLOWED_ORIGINS: ""
+  sensor:
+    image: ${RELEASE_IMAGE:?}
+    pull_policy: never
+    networks: !override [trap, collector]
+    environment:
+      SENSOR_ID: north-quay-local
+      DECOY_MCP: "true"
+      ALLOWED_HOSTS: localhost,127.0.0.1,::1,sensor
+  ingress:
+    image: ${RELEASE_IMAGE:?}
+    pull_policy: never
+    ports: !override ["127.0.0.1:8080:8080"]
+    environment:
+      TRUSTED_PROXY_CIDRS: ""
+      ALLOWED_HOSTS: localhost,127.0.0.1,::1
+networks:
+  collector: {internal: true}
+  owner: {}

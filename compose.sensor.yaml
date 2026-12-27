@@ -1,0 +1,44 @@
+name: nq-sensor
+services:
+  ingress:
+    extends: {file: compose.yaml, service: ingress}
+    image: ${RELEASE_IMAGE:?}
+    pull_policy: never
+    ports: !override ["127.0.0.1:8080:8080"]
+    environment:
+      DEPLOYMENT_PROFILE: internet
+      ALLOWED_HOSTS: "localhost,127.0.0.1,::1,${PUBLIC_IP:?}"
+      ALLOWED_ORIGINS: ""
+      TRUSTED_PROXY_CIDRS: "172.30.70.1/32"
+  sensor:
+    extends: {file: compose.yaml, service: sensor}
+    image: ${RELEASE_IMAGE:?}
+    pull_policy: never
+    depends_on: !override [sender]
+    networks: !override [trap, delivery]
+    environment:
+      SENSOR_ID: ${CLOUD_SENSOR_ID:?}
+      DEPLOYMENT_PROFILE: internet
+      COLLECTOR_URL: http://sender:8082
+      ALLOWED_HOSTS: localhost,127.0.0.1,::1,sensor
+      ALLOWED_ORIGINS: ""
+      RATE_PER_MINUTE: "30"
+      DECOY_MCP: "true"
+  sender:
+    extends: {file: deploy/split/relay.yaml, service: relay}
+    networks: [delivery, transfer]
+    extra_hosts: ["receiver.private=${RECEIVER_IP:?}"]
+    volumes:
+      - ./deploy/split/sender.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/split/post.conf:/etc/nginx/post.conf:ro
+      - ./secrets/link:/link:ro
+networks:
+  trap: {internal: true}
+  delivery: {internal: true}
+  transfer: {}
+  outbound:
+    ipam:
+      config: [{subnet: 172.30.70.0/24, gateway: 172.30.70.1}]
+secrets:
+  ingest_token: {file: ./secrets/ingest_token}
+  ingress_token: {file: ./secrets/ingress_token}

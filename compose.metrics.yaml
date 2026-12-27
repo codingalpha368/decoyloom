@@ -1,0 +1,9 @@
+services:
+  control:
+    environment:
+      METRICS_TOKEN_FILE: /run/secrets/metrics_token
+    secrets:
+      - metrics_token
+secrets:
+  metrics_token:
+    file: ./secrets/metrics_token

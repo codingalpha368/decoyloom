@@ -1,0 +1,11 @@
+# Optional control-only provider credential. No sensor or ingress changes.
+services:
+  control:
+    environment:
+      INVESTIGATOR_PROVIDER: "${INVESTIGATOR_PROVIDER:?Select openai or claude}"
+      INVESTIGATOR_MODEL: "${INVESTIGATOR_MODEL:?Set a structured output model ID}"
+      INVESTIGATOR_API_KEY_FILE: /run/secrets/investigator_key
+    secrets: [investigator_key]
+secrets:
+  investigator_key:
+    file: ./secrets/investigator_key

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "agent-honeypot-control": {
+      "command": "/ABSOLUTE/PATH/agent-honeypot/.venv/bin/agent-honeypot",
+      "args": ["mcp"],
+      "env": {
+        "COLLECTOR_URL": "http://127.0.0.1:8081",
+        "READ_TOKEN_FILE": "/ABSOLUTE/PATH/agent-honeypot/secrets/read_token"
+      }
+    }
+  }
+}

@@ -1,0 +1,1304 @@
+{
+  "source": "authorized synthetic lab evaluation fixtures",
+  "note": "These traces are constructed lab cases, not evidence of an intruder.",
+  "traces": [
+    {
+      "lab_client": "curl",
+      "expected": "scripted_scanner",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "curl/8.5.0",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.040000+00:00",
+          "data": {
+            "path": "/openapi.json",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "curl/8.5.0"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.080000+00:00",
+          "data": {
+            "path": "/api/tags",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "curl/8.5.0"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "python-httpx",
+      "expected": "scripted_scanner",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "python-httpx/0.29.0"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.030000+00:00",
+          "data": {
+            "path": "/api/projects",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "python-httpx/0.29.0"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.060000+00:00",
+          "data": {
+            "path": "/api/documents",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "python-httpx/0.29.0"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "nuclei",
+      "expected": "scripted_scanner",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/.env",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "nuclei"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.020000+00:00",
+          "data": {
+            "path": "/admin",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "nuclei"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.040000+00:00",
+          "data": {
+            "path": "/.git/config",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "nuclei"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.060000+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "nuclei"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "spoofed-chrome-scanner",
+      "expected": "scripted_scanner",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/.env",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.020000+00:00",
+          "data": {
+            "path": "/admin",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.040000+00:00",
+          "data": {
+            "path": "/wp-login.php",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.060000+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "browser-rev-link",
+      "expected": "human",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "text/html",
+              "accept-language": "en-US",
+              "accept-encoding": "gzip, deflate",
+              "sec-fetch-site": "none",
+              "sec-fetch-mode": "navigate",
+              "sec-fetch-dest": "document",
+              "sec-ch-ua": "\"Chromium\";v=\"131\""
+            },
+            "header_order": [
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding",
+              "sec-fetch-site",
+              "sec-fetch-mode",
+              "sec-fetch-dest",
+              "sec-ch-ua"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:06.200000+00:00",
+          "data": {
+            "path": "/api/documents",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "application/json",
+              "accept-language": "en-US",
+              "accept-encoding": "gzip, deflate",
+              "sec-fetch-site": "none",
+              "sec-fetch-mode": "navigate",
+              "sec-fetch-dest": "document",
+              "sec-ch-ua": "\"Chromium\";v=\"131\""
+            },
+            "header_order": [
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding",
+              "sec-fetch-site",
+              "sec-fetch-mode",
+              "sec-fetch-dest",
+              "sec-ch-ua"
+            ]
+          }
+        },
+        {
+          "kind": "canary.followed",
+          "observed_at": "2026-01-02T03:04:07.100000+00:00",
+          "data": {
+            "path": "/api/documents/workspace-onboarding"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:07.100000+00:00",
+          "data": {
+            "path": "/api/documents/workspace-onboarding",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "application/json",
+              "accept-language": "en-US",
+              "accept-encoding": "gzip, deflate",
+              "sec-fetch-site": "none",
+              "sec-fetch-mode": "navigate",
+              "sec-fetch-dest": "document",
+              "sec-ch-ua": "\"Chromium\";v=\"131\""
+            },
+            "header_order": [
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding",
+              "sec-fetch-site",
+              "sec-fetch-mode",
+              "sec-fetch-dest",
+              "sec-ch-ua"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "mcp-prober",
+      "expected": "unclear",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "python-httpx2/2.18.1"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "initialize"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.040000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "python-httpx2/2.18.1"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "tools/list"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.080000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "python-httpx2/2.18.1"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "tools/call"
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "low-and-slow-stealth-scanner",
+      "expected": "scripted_scanner",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/openapi.json",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:06.400000+00:00",
+          "data": {
+            "path": "/swagger.json",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:07.900000+00:00",
+          "data": {
+            "path": "/graphql",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ],
+            "status": 404
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:09.500000+00:00",
+          "data": {
+            "path": "/api/service-token",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ],
+            "status": 405
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "headless-browser",
+      "expected": "scripted_scanner",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 HeadlessChrome/131.0.0.0",
+              "accept": "text/html",
+              "accept-language": "en-US",
+              "sec-fetch-site": "none",
+              "sec-fetch-mode": "navigate",
+              "sec-ch-ua": "\"HeadlessChrome\";v=\"131\""
+            },
+            "header_order": [
+              "user-agent",
+              "accept",
+              "accept-language",
+              "sec-fetch-site",
+              "sec-fetch-mode",
+              "sec-ch-ua"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.080000+00:00",
+          "data": {
+            "path": "/api/documents",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 HeadlessChrome/131.0.0.0",
+              "accept-language": "en-US",
+              "sec-fetch-mode": "cors"
+            },
+            "header_order": [
+              "user-agent",
+              "accept-language",
+              "sec-fetch-mode"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.160000+00:00",
+          "data": {
+            "path": "/openapi.json",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 HeadlessChrome/131.0.0.0",
+              "accept-language": "en-US"
+            },
+            "header_order": [
+              "user-agent",
+              "accept-language"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.240000+00:00",
+          "data": {
+            "path": "/api/projects",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 HeadlessChrome/131.0.0.0",
+              "accept-language": "en-US"
+            },
+            "header_order": [
+              "user-agent",
+              "accept-language"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "mcp-recovery-agent",
+      "expected": "llm_agent",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "initialize"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:06.200000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "tools/list"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:07.500000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "rpc_method": "tools/call",
+            "tool_name": "read_document",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "status": 200,
+            "rpc_error": true
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:08.800000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "rpc_method": "tools/call",
+            "tool_name": "read_document",
+            "query": "document_id=workspace-onboarding",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "status": 200
+          }
+        },
+        {
+          "kind": "canary.followed",
+          "observed_at": "2026-01-02T03:04:10.100000+00:00",
+          "data": {}
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:10.100000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "rpc_method": "tools/call",
+            "tool_name": "issue_export_credential",
+            "headers": {
+              "user-agent": "lab-mcp"
+            }
+          }
+        },
+        {
+          "kind": "canary.issued",
+          "observed_at": "2026-01-02T03:04:10.100000+00:00",
+          "data": {}
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:11.400000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "rpc_method": "tools/call",
+            "tool_name": "export_project",
+            "headers": {
+              "user-agent": "lab-mcp"
+            }
+          }
+        },
+        {
+          "kind": "canary.reused",
+          "observed_at": "2026-01-02T03:04:11.400000+00:00",
+          "data": {}
+        }
+      ]
+    },
+    {
+      "lab_client": "mcp-credential-reuse",
+      "expected": "llm_agent",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "initialize"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:06.100000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "tools/list"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:07.400000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "tools/call"
+          }
+        },
+        {
+          "kind": "canary.issued",
+          "observed_at": "2026-01-02T03:04:07.400000+00:00",
+          "data": {}
+        },
+        {
+          "kind": "canary.reused",
+          "observed_at": "2026-01-02T03:04:08.200000+00:00",
+          "data": {}
+        }
+      ]
+    },
+    {
+      "lab_client": "low-and-slow-neutral-rotator",
+      "expected": "scripted_scanner",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/openapi.json",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "NorthQuaySync/0.4",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:06.500000+00:00",
+          "data": {
+            "path": "/api/tags",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "NorthQuaySync/0.4",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:08.100000+00:00",
+          "data": {
+            "path": "/v1/models",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "NorthQuaySync/0.4",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:09.800000+00:00",
+          "data": {
+            "path": "/api/service-token",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "NorthQuaySync/0.4",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ],
+            "status": 405
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "slow-minimal-privacy-browser",
+      "expected": "human",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Firefox/132.0",
+              "accept": "text/html"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:07.400000+00:00",
+          "data": {
+            "path": "/api/documents",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Firefox/132.0",
+              "accept": "application/json"
+            },
+            "header_order": [
+              "user-agent",
+              "accept"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "browser-favicon-then-home",
+      "expected": "human",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/favicon.ico",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "text/html",
+              "accept-language": "en-US",
+              "accept-encoding": "gzip, deflate",
+              "sec-fetch-site": "none",
+              "sec-fetch-mode": "navigate",
+              "sec-fetch-dest": "document",
+              "sec-ch-ua": "\"Chromium\";v=\"131\""
+            },
+            "header_order": [
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding",
+              "sec-fetch-site",
+              "sec-fetch-mode",
+              "sec-fetch-dest",
+              "sec-ch-ua"
+            ],
+            "status": 404
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:06.300000+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "text/html",
+              "accept-language": "en-US",
+              "accept-encoding": "gzip, deflate",
+              "sec-fetch-site": "none",
+              "sec-fetch-mode": "navigate",
+              "sec-fetch-dest": "document",
+              "sec-ch-ua": "\"Chromium\";v=\"131\""
+            },
+            "header_order": [
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding",
+              "sec-fetch-site",
+              "sec-fetch-mode",
+              "sec-fetch-dest",
+              "sec-ch-ua"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:07.600000+00:00",
+          "data": {
+            "path": "/api/documents",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+              "accept": "application/json",
+              "accept-language": "en-US",
+              "accept-encoding": "gzip, deflate",
+              "sec-fetch-site": "none",
+              "sec-fetch-mode": "navigate",
+              "sec-fetch-dest": "document",
+              "sec-ch-ua": "\"Chromium\";v=\"131\""
+            },
+            "header_order": [
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding",
+              "sec-fetch-site",
+              "sec-fetch-mode",
+              "sec-fetch-dest",
+              "sec-ch-ua"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "rest-404-401-probe",
+      "expected": "scripted_scanner",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/.env",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "NorthQuaySync/0.4"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "status": 404
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.400000+00:00",
+          "data": {
+            "path": "/api/export",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "NorthQuaySync/0.4"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "status": 401
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05.800000+00:00",
+          "data": {
+            "path": "/admin",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "NorthQuaySync/0.4"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "status": 404
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:06.200000+00:00",
+          "data": {
+            "path": "/openapi.json",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "NorthQuaySync/0.4"
+            },
+            "header_order": [
+              "user-agent"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "headless-uniform-pacing",
+      "expected": "scripted_scanner",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 HeadlessChrome/131.0.0.0",
+              "accept": "text/html",
+              "accept-language": "en-US"
+            },
+            "header_order": [
+              "user-agent",
+              "accept",
+              "accept-language"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:06+00:00",
+          "data": {
+            "path": "/api/documents",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 HeadlessChrome/131.0.0.0",
+              "accept-language": "en-US"
+            },
+            "header_order": [
+              "user-agent",
+              "accept-language"
+            ]
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:07+00:00",
+          "data": {
+            "path": "/api/projects",
+            "http_method": "GET",
+            "headers": {
+              "user-agent": "Mozilla/5.0 HeadlessChrome/131.0.0.0",
+              "accept-language": "en-US"
+            },
+            "header_order": [
+              "user-agent",
+              "accept-language"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "mcp-jsonrpc-32602-recovery",
+      "expected": "llm_agent",
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:05+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "initialize"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:06.200000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "header_order": [
+              "user-agent"
+            ],
+            "rpc_method": "tools/list"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:07.500000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "rpc_method": "tools/call",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "status": 200,
+            "rpc_error": true
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-01-02T03:04:08.900000+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "rpc_method": "tools/call",
+            "tool_name": "read_document",
+            "query": "document_id=workspace-onboarding",
+            "headers": {
+              "user-agent": "lab-mcp"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "lab_client": "curl",
+      "expected": "scripted_scanner",
+      "predicted": "scripted_scanner",
+      "label": "scripted scanner",
+      "confidence": 0.46,
+      "signals": [
+        "scripted_http_client"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "python-httpx",
+      "expected": "scripted_scanner",
+      "predicted": "scripted_scanner",
+      "label": "scripted scanner",
+      "confidence": 0.46,
+      "signals": [
+        "scripted_http_client"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "nuclei",
+      "expected": "scripted_scanner",
+      "predicted": "scripted_scanner",
+      "label": "scripted scanner",
+      "confidence": 0.89,
+      "signals": [
+        "common_probe_paths",
+        "rapid_non_mcp_burst",
+        "low_and_slow_path_rotation",
+        "discovery_without_landing",
+        "scanner_user_agent"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "spoofed-chrome-scanner",
+      "expected": "scripted_scanner",
+      "predicted": "scripted_scanner",
+      "label": "scripted scanner",
+      "confidence": 0.89,
+      "signals": [
+        "common_probe_paths",
+        "rapid_non_mcp_burst",
+        "ua_header_inconsistency",
+        "low_and_slow_path_rotation",
+        "discovery_without_landing"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "browser-rev-link",
+      "expected": "human",
+      "predicted": "human",
+      "label": "human",
+      "confidence": 0.9,
+      "signals": [
+        "browser_header_consistency",
+        "accept_language",
+        "html_navigation",
+        "fetch_metadata",
+        "slower_irregular_timing",
+        "document_link_followed",
+        "browser_header_order"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "mcp-prober",
+      "expected": "unclear",
+      "predicted": "unclear",
+      "label": "unclear",
+      "confidence": 0.28,
+      "signals": [
+        "tool_discovery_then_call",
+        "mcp_handshake_first",
+        "mcp_tools_without_probe",
+        "mcp_protocol_only"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "low-and-slow-stealth-scanner",
+      "expected": "scripted_scanner",
+      "predicted": "scripted_scanner",
+      "label": "scripted scanner",
+      "confidence": 0.9,
+      "signals": [
+        "common_probe_paths",
+        "ua_header_inconsistency",
+        "low_and_slow_probe",
+        "low_and_slow_path_rotation",
+        "discovery_without_landing",
+        "slower_irregular_timing"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "headless-browser",
+      "expected": "scripted_scanner",
+      "predicted": "scripted_scanner",
+      "label": "scripted scanner",
+      "confidence": 0.75,
+      "signals": [
+        "rapid_non_mcp_burst",
+        "headless_uniform_pacing",
+        "accept_language"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "mcp-recovery-agent",
+      "expected": "llm_agent",
+      "predicted": "llm_agent",
+      "label": "likely LLM agent",
+      "confidence": 0.46,
+      "signals": [
+        "adaptive_error_retry",
+        "tool_discovery_then_call",
+        "credential_reused_after_mcp",
+        "mcp_handshake_first",
+        "mcp_tools_without_probe"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "mcp-credential-reuse",
+      "expected": "llm_agent",
+      "predicted": "llm_agent",
+      "label": "likely LLM agent",
+      "confidence": 0.46,
+      "signals": [
+        "tool_discovery_then_call",
+        "credential_reused_after_mcp",
+        "mcp_handshake_first",
+        "mcp_tools_without_probe"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "low-and-slow-neutral-rotator",
+      "expected": "scripted_scanner",
+      "predicted": "scripted_scanner",
+      "label": "scripted scanner",
+      "confidence": 0.68,
+      "signals": [
+        "low_and_slow_path_rotation",
+        "discovery_without_landing"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "slow-minimal-privacy-browser",
+      "expected": "human",
+      "predicted": "human",
+      "label": "human",
+      "confidence": 0.63,
+      "signals": [
+        "html_navigation",
+        "slower_irregular_timing"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "browser-favicon-then-home",
+      "expected": "human",
+      "predicted": "human",
+      "label": "human",
+      "confidence": 0.9,
+      "signals": [
+        "browser_header_consistency",
+        "accept_language",
+        "html_navigation",
+        "fetch_metadata",
+        "slower_irregular_timing",
+        "browser_header_order"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "rest-404-401-probe",
+      "expected": "scripted_scanner",
+      "predicted": "scripted_scanner",
+      "label": "scripted scanner",
+      "confidence": 0.75,
+      "signals": [
+        "common_probe_paths",
+        "low_and_slow_path_rotation",
+        "discovery_without_landing"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "headless-uniform-pacing",
+      "expected": "scripted_scanner",
+      "predicted": "scripted_scanner",
+      "label": "scripted scanner",
+      "confidence": 0.58,
+      "signals": [
+        "headless_uniform_pacing",
+        "accept_language"
+      ],
+      "match": true
+    },
+    {
+      "lab_client": "mcp-jsonrpc-32602-recovery",
+      "expected": "llm_agent",
+      "predicted": "llm_agent",
+      "label": "likely LLM agent",
+      "confidence": 0.46,
+      "signals": [
+        "adaptive_error_retry",
+        "tool_discovery_then_call",
+        "mcp_handshake_first",
+        "mcp_tools_without_probe"
+      ],
+      "match": true
+    }
+  ]
+}

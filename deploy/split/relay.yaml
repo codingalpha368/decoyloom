@@ -1,0 +1,16 @@
+services:
+  relay:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    entrypoint: [nginx, -g, "daemon off;"]
+    user: "${APP_UID:?}:${APP_GID:?}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=8m,noexec,nosuid"]
+    mem_limit: 64m
+    pids_limit: 24
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: "2"}

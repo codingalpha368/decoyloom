@@ -1,0 +1,31 @@
+[project]
+name = "agent-honeypot"
+version = "0.1.0"
+description = "Isolated MCP/API deception sensor with authenticated evidence API and management MCP"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.168.3",
+    "uvicorn==0.58.0",
+    "httpx==0.29.0",
+    "mcp==2.4.0",
+    "typesafe-sdk==0.7.6",
+    "httpx2==2.18.1",
+    "pyjwt[crypto]==2.15.1",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "ruff==0.17.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project.scripts]
+agent-honeypot = "agent_honeypot.cli:main"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100

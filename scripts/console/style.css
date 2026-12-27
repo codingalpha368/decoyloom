@@ -1,0 +1,270 @@
+:root {
+  color-scheme: dark;
+  --edge: #293741;
+  --mint: #66e5c1;
+  --dim: #a1b5c3;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #0b1118;
+  color: #eff5fa;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+header,
+.line,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  padding: 18px 5%;
+  border-bottom: 1px solid var(--edge);
+  background: #101923;
+}
+strong {
+  font-size: 20px;
+  letter-spacing: -0.7px;
+}
+span,
+#state {
+  font: 12px monospace;
+  color: var(--mint);
+  letter-spacing: 1px;
+}
+#state,
+.line > :nth-child(2) {
+  margin-left: auto;
+}
+main {
+  width: min(1160px, 92%);
+  margin: 32px auto;
+}
+h1 {
+  font-size: clamp(23px, 4vw, 33px);
+  letter-spacing: -1px;
+  margin: 0;
+}
+h2 {
+  font-size: 17px;
+  margin: 0;
+}
+section,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 20px 0;
+}
+.grid {
+  grid-template-columns: 3fr 2fr;
+}
+article,
+dialog {
+  background: #121d28;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 21px;
+  min-width: 0;
+}
+b {
+  display: block;
+  font: 500 32px monospace;
+  margin-top: 8px;
+}
+small,
+footer {
+  font-size: 13px;
+  color: var(--dim);
+}
+canvas {
+  width: 100%;
+  margin-top: 16px;
+}
+button,
+input,
+select {
+  background: #1b2b39;
+  border: 1px solid #374b5c;
+  padding: 9px 13px;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  max-width: 100%;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button:hover,
+summary:hover {
+  background: #223847;
+  color: var(--mint);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.row,
+details {
+  border-top: 1px solid var(--edge);
+  padding: 12px 0;
+  font: 13px/1.6 monospace;
+  overflow-wrap: anywhere;
+}
+.row {
+  width: 100%;
+  background: none;
+  border-radius: 0;
+  text-align: left;
+  border-width: 1px 0 0;
+  flex-wrap: nowrap;
+}
+.row > :last-child {
+  margin-left: auto;
+}
+.row time {
+  color: var(--dim);
+}
+#rules,
+#feed,
+#timeline,
+footer,
+dialog .line {
+  margin-top: 15px;
+}
+#rules {
+  max-height: 160px;
+  overflow: auto;
+}
+.high,
+.error {
+  color: #ff958b !important;
+}
+.medium {
+  color: #ffc57c;
+}
+dialog {
+  width: min(820px, 95vw);
+  max-height: 88vh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #02070cd9;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #c5d6e5;
+  background: #0b1118;
+  padding: 12px;
+}
+@media (max-width: 720px) {
+  section {
+    grid-template-columns: 1fr 1fr;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  article {
+    padding: 14px;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  .line > :nth-child(2) {
+    margin-left: 0;
+  }
+}
+
+#matches {
+  margin-bottom: 20px;
+}
+#recentLinks strong,
+#sessionLinks strong {
+  font-size: 15px;
+  letter-spacing: normal;
+}
+#recentLinks button,
+#sessionLinks button {
+  font-size: 13px;
+}
+#sessionLinks:not(:empty) {
+  margin-bottom: 20px;
+}
+
+#behavior {
+  margin-bottom: 16px;
+}
+#behavior button {
+  padding: 4px 8px;
+  font-size: 13px;
+}
+#behavior .line {
+  margin: 8px 0;
+}
+#forwarding,
+#delivery {
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+#reports,
+#case {
+  margin: 16px 0;
+}
+#case h2 {
+  margin-top: 12px;
+}
+#case .line h2 {
+  margin-top: 0;
+}
+.reported {
+  overflow-wrap: anywhere;
+  color: var(--dim);
+  font-size: 13px;
+}
+.visit {
+  display: block;
+  margin: 7px 0;
+  text-align: left;
+}
+.milestones {
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--edge);
+}
+.milestones li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.milestones time {
+  color: var(--dim);
+  font-size: 13px;
+}
+.milestones button {
+  margin-left: auto;
+  padding: 4px 10px;
+}
+#labState {
+  color: var(--mint);
+  margin: 10px 0;
+  font-size: 14px;
+}
+#lab {
+  margin: 14px 0;
+  border-left: 3px solid var(--mint);
+}
+#lab button {
+  margin-right: 5px;
+  font-size: 13px;
+}

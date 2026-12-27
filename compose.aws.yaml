@@ -1,0 +1,41 @@
+# Apply after compose.yaml. Staging uses loopback until the private target is configured.
+services:
+  control:
+    build: !reset null
+    image: ${RELEASE_IMAGE:?Supply the verified offline image tag}
+    pull_policy: never
+    ports: !override ["127.0.0.1:8081:8081"]
+    networks: !override [collector, management]
+    secrets: !override [ingest_token, read_token, admin_token, pseudonym_salt]
+    environment:
+      ALLOWED_HOSTS: localhost,127.0.0.1,::1,control
+      ALLOWED_ORIGINS: ""
+      DEPLOYMENT_PROFILE: internet
+      JEV_ENABLED: "false"
+      TYPESAFE_API_KEY_FILE: ""
+      RETENTION_DAYS: "3"
+      MAX_EVENTS: "50000"
+  sensor:
+    image: ${RELEASE_IMAGE:?Supply the verified offline image tag}
+    pull_policy: never
+    networks: !override [trap, collector]
+    environment:
+      SENSOR_ID: ${CLOUD_SENSOR_ID:?Set a unique installation ID}
+      ALLOWED_HOSTS: localhost,127.0.0.1,::1,sensor
+      ALLOWED_ORIGINS: ""
+      DEPLOYMENT_PROFILE: internet
+      DECOY_MCP: "true"
+      RATE_PER_MINUTE: "30"
+  ingress:
+    image: ${RELEASE_IMAGE:?Supply the verified offline image tag}
+    pull_policy: never
+    ports: !override ["${TARGET_IP:-127.0.0.1}:8080:8080"]
+    environment:
+      ALLOWED_HOSTS: "localhost,127.0.0.1,::1,${TARGET_IP:-127.0.0.1},${DECOY_HOST:?Set the CloudFront viewer host}"
+      ALLOWED_ORIGINS: ""
+      CLOUDFRONT_VIEWER: "true"
+      TRUSTED_PROXY_CIDRS: "${ALB_SUBNETS:-}"
+      DEPLOYMENT_PROFILE: internet
+networks:
+  collector: {internal: true}
+  management: {}

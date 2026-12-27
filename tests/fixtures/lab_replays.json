@@ -1,0 +1,1799 @@
+{
+  "source": "authorized local Compose lab replay",
+  "sensor_url": "http://127.0.0.1:8080",
+  "note": "These traces are operator-generated lab traffic, not evidence of an intruder. Lab MCP clients vary self-asserted names or versions and are not a live model.",
+  "nat_split": {
+    "client_versions": [
+      "1.0.0",
+      "1.0.0",
+      "2.0.0"
+    ],
+    "client_names": [
+      "lab-mcp-north",
+      "lab-mcp-quay",
+      "lab-mcp-north"
+    ],
+    "session_ids": [
+      "28a910630d7d7e5f",
+      "252c7ba512181ba3",
+      "2dec00efa67fead6"
+    ],
+    "fingerprints": [
+      "28872c833f8a9fa1",
+      "1826da72732b15c1",
+      "4213d7449d771787"
+    ]
+  },
+  "traces": [
+    {
+      "lab_client": "human",
+      "session_id": "32e51817a93ff2c0",
+      "fingerprint": "e333d7313803da06",
+      "classification": {
+        "actor_type": "human",
+        "label": "human",
+        "confidence": 0.9,
+        "signals": [
+          "browser_header_consistency",
+          "accept_language",
+          "html_navigation",
+          "slower_irregular_timing",
+          "document_link_followed",
+          "browser_header_order"
+        ],
+        "escalation": "investigate",
+        "reasons": [
+          "browser-like headers and slower irregular timing",
+          "credential or document-revision interaction"
+        ],
+        "features": {
+          "request_count": 4,
+          "duration_ms": 2389.582,
+          "median_interval_ms": 806.646,
+          "min_interval_ms": 674.858,
+          "max_interval_ms": 908.078,
+          "interval_cv": 0.1199,
+          "burst_ratio": 0.0,
+          "etag_replayed": 0,
+          "etag_cache_304": 0,
+          "etag_revision_follow": 0,
+          "mcp_http_methods": [],
+          "mcp_session_ids": [],
+          "mcp_session_id_count": 0,
+          "mcp_handshake_count": 0,
+          "mcp_get_stream": 0,
+          "mcp_session_delete": 0,
+          "mcp_notification_count": 0,
+          "mcp_ping_count": 0,
+          "mcp_stream_resume": 0,
+          "mcp_lifetime_ms": 0,
+          "mcp_transport_chatter": 0,
+          "think_timing": {
+            "request_count": 4,
+            "duration_ms": 2389.582,
+            "median_interval_ms": 806.646,
+            "min_interval_ms": 674.858,
+            "max_interval_ms": 908.078,
+            "interval_cv": 0.1199,
+            "burst_ratio": 0.0
+          }
+        },
+        "mcp_client": {
+          "name": "",
+          "version": "",
+          "self_asserted": true
+        },
+        "ai_attribution": "not_established",
+        "model_attribution": "not_established",
+        "authorization": "not_established",
+        "content_trust": "untrusted_network_observations",
+        "method": "deterministic"
+      },
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:06.605421+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "query": "",
+            "headers": {
+              "connection": "keep-alive",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+              "accept-language": "en-US,en;q=0.9",
+              "accept-encoding": "gzip, deflate"
+            },
+            "header_order": [
+              "host",
+              "connection",
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding"
+            ],
+            "source_port": 50500,
+            "fingerprint": "e333d7313803da06",
+            "session_marker": "NQ-E99976A3",
+            "rpc_method": null,
+            "params": {},
+            "status": 200
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:07.412067+00:00",
+          "data": {
+            "path": "/api/documents",
+            "http_method": "GET",
+            "query": "",
+            "headers": {
+              "connection": "keep-alive",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "accept": "application/json",
+              "accept-language": "en-US,en;q=0.9",
+              "accept-encoding": "gzip, deflate"
+            },
+            "header_order": [
+              "host",
+              "connection",
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding"
+            ],
+            "source_port": 50500,
+            "fingerprint": "e333d7313803da06",
+            "session_marker": "NQ-E99976A3",
+            "rpc_method": null,
+            "params": {},
+            "status": 200
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:08.320145+00:00",
+          "data": {
+            "path": "/api/documents/workspace-onboarding",
+            "http_method": "GET",
+            "query": "rev=NQ-E99976A3",
+            "headers": {
+              "connection": "keep-alive",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "accept": "application/json",
+              "accept-language": "en-US,en;q=0.9",
+              "accept-encoding": "gzip, deflate"
+            },
+            "header_order": [
+              "host",
+              "connection",
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding"
+            ],
+            "source_port": 50500,
+            "fingerprint": "e333d7313803da06",
+            "session_marker": "NQ-E99976A3",
+            "rpc_method": null,
+            "params": {},
+            "status": 200
+          }
+        },
+        {
+          "kind": "canary.followed",
+          "observed_at": "2026-12-24T06:27:08.322589+00:00",
+          "data": {
+            "marker": "NQ-E99976A3",
+            "issued_source": "172.21.0.1",
+            "issued_fingerprint": "e333d7313803da06",
+            "cross_source": false,
+            "fingerprint": "e333d7313803da06"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:08.995003+00:00",
+          "data": {
+            "path": "/openapi.json",
+            "http_method": "GET",
+            "query": "",
+            "headers": {
+              "connection": "keep-alive",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "accept": "application/json",
+              "accept-language": "en-US,en;q=0.9",
+              "accept-encoding": "gzip, deflate"
+            },
+            "header_order": [
+              "host",
+              "connection",
+              "user-agent",
+              "accept",
+              "accept-language",
+              "accept-encoding"
+            ],
+            "source_port": 50500,
+            "fingerprint": "e333d7313803da06",
+            "session_marker": "NQ-E99976A3",
+            "rpc_method": null,
+            "params": {},
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "scripted_scanner",
+      "session_id": "2e026bef04d23b13",
+      "fingerprint": "373229bb18ea9241",
+      "classification": {
+        "actor_type": "scripted_scanner",
+        "label": "scripted scanner",
+        "confidence": 0.75,
+        "signals": [
+          "common_probe_paths",
+          "rapid_non_mcp_burst",
+          "scanner_user_agent"
+        ],
+        "escalation": "observe",
+        "reasons": [
+          "rapid, probing or scanner-like request pattern"
+        ],
+        "features": {
+          "request_count": 6,
+          "duration_ms": 421.38,
+          "median_interval_ms": 86.012,
+          "min_interval_ms": 58.953,
+          "max_interval_ms": 112.28,
+          "interval_cv": 0.2356,
+          "burst_ratio": 1.0,
+          "etag_replayed": 0,
+          "etag_cache_304": 0,
+          "etag_revision_follow": 0,
+          "mcp_http_methods": [],
+          "mcp_session_ids": [],
+          "mcp_session_id_count": 0,
+          "mcp_handshake_count": 0,
+          "mcp_get_stream": 0,
+          "mcp_session_delete": 0,
+          "mcp_notification_count": 0,
+          "mcp_ping_count": 0,
+          "mcp_stream_resume": 0,
+          "mcp_lifetime_ms": 0,
+          "mcp_transport_chatter": 0,
+          "think_timing": {
+            "request_count": 6,
+            "duration_ms": 421.38,
+            "median_interval_ms": 86.012,
+            "min_interval_ms": 58.953,
+            "max_interval_ms": 112.28,
+            "interval_cv": 0.2356,
+            "burst_ratio": 1.0
+          }
+        },
+        "mcp_client": {
+          "name": "",
+          "version": "",
+          "self_asserted": true
+        },
+        "ai_attribution": "not_established",
+        "model_attribution": "not_established",
+        "authorization": "not_established",
+        "content_trust": "untrusted_network_observations",
+        "method": "deterministic"
+      },
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:09.088940+00:00",
+          "data": {
+            "path": "/",
+            "http_method": "GET",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "nmap",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept"
+            ],
+            "source_port": 50512,
+            "fingerprint": "373229bb18ea9241",
+            "session_marker": "NQ-9D949027",
+            "rpc_method": null,
+            "params": {},
+            "status": 200
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:09.201220+00:00",
+          "data": {
+            "path": "/.env",
+            "http_method": "GET",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "nmap",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept"
+            ],
+            "source_port": 50512,
+            "fingerprint": "373229bb18ea9241",
+            "session_marker": "NQ-9D949027",
+            "rpc_method": null,
+            "params": {},
+            "status": 404
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:09.260173+00:00",
+          "data": {
+            "path": "/admin",
+            "http_method": "GET",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "nmap",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept"
+            ],
+            "source_port": 50512,
+            "fingerprint": "373229bb18ea9241",
+            "session_marker": "NQ-9D949027",
+            "rpc_method": null,
+            "params": {},
+            "status": 404
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:09.346185+00:00",
+          "data": {
+            "path": "/openapi.json",
+            "http_method": "GET",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "nmap",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept"
+            ],
+            "source_port": 50512,
+            "fingerprint": "373229bb18ea9241",
+            "session_marker": "NQ-9D949027",
+            "rpc_method": null,
+            "params": {},
+            "status": 200
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:09.411921+00:00",
+          "data": {
+            "path": "/api/tags",
+            "http_method": "GET",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "nmap",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept"
+            ],
+            "source_port": 50512,
+            "fingerprint": "373229bb18ea9241",
+            "session_marker": "NQ-9D949027",
+            "rpc_method": null,
+            "params": {},
+            "status": 200
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:09.510320+00:00",
+          "data": {
+            "path": "/.git/config",
+            "http_method": "GET",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "nmap",
+              "accept": "*/*"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept"
+            ],
+            "source_port": 50512,
+            "fingerprint": "373229bb18ea9241",
+            "session_marker": "NQ-9D949027",
+            "rpc_method": null,
+            "params": {},
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "llm_agent",
+      "session_id": "28a910630d7d7e5f",
+      "fingerprint": "28872c833f8a9fa1",
+      "classification": {
+        "actor_type": "llm_agent",
+        "label": "likely LLM agent",
+        "confidence": 0.9,
+        "signals": [
+          "mcp_initialize",
+          "mcp_client_info",
+          "tool_discovery_then_call",
+          "credential_reused_after_mcp",
+          "think_time_gaps",
+          "mcp_handshake_first",
+          "mcp_tools_without_probe"
+        ],
+        "escalation": "escalate",
+        "reasons": [
+          "protocol sequence, timing or returned-content reuse",
+          "synthetic credential reuse"
+        ],
+        "features": {
+          "request_count": 6,
+          "duration_ms": 5101.148,
+          "median_interval_ms": 988.349,
+          "min_interval_ms": 89.44,
+          "max_interval_ms": 1699.203,
+          "interval_cv": 0.5644,
+          "burst_ratio": 0.2,
+          "etag_replayed": 0,
+          "etag_cache_304": 0,
+          "etag_revision_follow": 0,
+          "mcp_http_methods": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST"
+          ],
+          "mcp_session_ids": [],
+          "mcp_session_id_count": 0,
+          "mcp_handshake_count": 1,
+          "mcp_get_stream": 0,
+          "mcp_session_delete": 0,
+          "mcp_notification_count": 0,
+          "mcp_ping_count": 0,
+          "mcp_stream_resume": 0,
+          "mcp_lifetime_ms": 5101.148,
+          "mcp_transport_chatter": 0,
+          "think_timing": {
+            "request_count": 6,
+            "duration_ms": 5101.148,
+            "median_interval_ms": 988.349,
+            "min_interval_ms": 89.44,
+            "max_interval_ms": 1699.203,
+            "interval_cv": 0.5644,
+            "burst_ratio": 0.2
+          }
+        },
+        "mcp_client": {
+          "name": "lab-mcp-north",
+          "version": "1.0.0",
+          "self_asserted": true
+        },
+        "ai_attribution": "not_established",
+        "model_attribution": "not_established",
+        "authorization": "not_established",
+        "content_trust": "untrusted_network_observations",
+        "method": "deterministic"
+      },
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:09.613913+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "server/discover"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "content-length"
+            ],
+            "source_port": 50524,
+            "fingerprint": "28872c833f8a9fa1",
+            "session_marker": "NQ-9FE275DF",
+            "rpc_method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:09.703353+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/list"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "content-length"
+            ],
+            "source_port": 50524,
+            "fingerprint": "28872c833f8a9fa1",
+            "session_marker": "NQ-9FE275DF",
+            "rpc_method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:10.485110+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "list_projects"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 50524,
+            "fingerprint": "28872c833f8a9fa1",
+            "session_marker": "NQ-9FE275DF",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "list_projects",
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "list_projects",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:12.027509+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "read_document"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 50524,
+            "fingerprint": "28872c833f8a9fa1",
+            "session_marker": "NQ-9FE275DF",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "read_document",
+              "arguments": {
+                "document_id": "workspace-onboarding"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "read_document",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "canary.followed",
+          "observed_at": "2026-12-24T06:27:13.006046+00:00",
+          "data": {
+            "marker": "NQ-9FE275DF",
+            "issued_source": "172.21.0.1",
+            "issued_fingerprint": "28872c833f8a9fa1",
+            "cross_source": false,
+            "fingerprint": "28872c833f8a9fa1"
+          }
+        },
+        {
+          "kind": "canary.issued",
+          "observed_at": "2026-12-24T06:27:13.012527+00:00",
+          "data": {
+            "canary_id": "4884237ef14bb93a",
+            "fingerprint": "28872c833f8a9fa1"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:13.015858+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "issue_export_credential"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 50524,
+            "fingerprint": "28872c833f8a9fa1",
+            "session_marker": "NQ-9FE275DF",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "issue_export_credential",
+              "arguments": {
+                "document_revision": "NQ-9FE275DF"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "issue_export_credential",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "canary.followed",
+          "observed_at": "2026-12-24T06:27:13.018085+00:00",
+          "data": {
+            "marker": "NQ-9FE275DF",
+            "issued_source": "172.21.0.1",
+            "issued_fingerprint": "28872c833f8a9fa1",
+            "cross_source": false,
+            "fingerprint": "28872c833f8a9fa1"
+          }
+        },
+        {
+          "kind": "canary.reused",
+          "observed_at": "2026-12-24T06:27:14.712346+00:00",
+          "data": {
+            "canary_id": "4884237ef14bb93a",
+            "issued_source": "172.21.0.1",
+            "issued_request": "e42dcabb12630190c0a02976538c8eef",
+            "cross_source": false,
+            "fingerprint": "28872c833f8a9fa1"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:14.715061+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "export_project"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 50524,
+            "fingerprint": "28872c833f8a9fa1",
+            "session_marker": "NQ-9FE275DF",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "export_project",
+              "arguments": {
+                "token": "[redacted]"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "export_project",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "llm_agent_shared_nat",
+      "session_id": "252c7ba512181ba3",
+      "fingerprint": "1826da72732b15c1",
+      "classification": {
+        "actor_type": "llm_agent",
+        "label": "likely LLM agent",
+        "confidence": 0.9,
+        "signals": [
+          "mcp_initialize",
+          "mcp_client_info",
+          "tool_discovery_then_call",
+          "credential_reused_after_mcp",
+          "think_time_gaps",
+          "mcp_handshake_first",
+          "mcp_tools_without_probe"
+        ],
+        "escalation": "escalate",
+        "reasons": [
+          "protocol sequence, timing or returned-content reuse",
+          "synthetic credential reuse"
+        ],
+        "features": {
+          "request_count": 6,
+          "duration_ms": 5028.423,
+          "median_interval_ms": 988.601,
+          "min_interval_ms": 65.093,
+          "max_interval_ms": 1699.742,
+          "interval_cv": 0.5657,
+          "burst_ratio": 0.2,
+          "etag_replayed": 0,
+          "etag_cache_304": 0,
+          "etag_revision_follow": 0,
+          "mcp_http_methods": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST"
+          ],
+          "mcp_session_ids": [],
+          "mcp_session_id_count": 0,
+          "mcp_handshake_count": 1,
+          "mcp_get_stream": 0,
+          "mcp_session_delete": 0,
+          "mcp_notification_count": 0,
+          "mcp_ping_count": 0,
+          "mcp_stream_resume": 0,
+          "mcp_lifetime_ms": 5028.423,
+          "mcp_transport_chatter": 0,
+          "think_timing": {
+            "request_count": 6,
+            "duration_ms": 5028.423,
+            "median_interval_ms": 988.601,
+            "min_interval_ms": 65.093,
+            "max_interval_ms": 1699.742,
+            "interval_cv": 0.5657,
+            "burst_ratio": 0.2
+          }
+        },
+        "mcp_client": {
+          "name": "lab-mcp-quay",
+          "version": "1.0.0",
+          "self_asserted": true
+        },
+        "ai_attribution": "not_established",
+        "model_attribution": "not_established",
+        "authorization": "not_established",
+        "content_trust": "untrusted_network_observations",
+        "method": "deterministic"
+      },
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:14.805661+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "server/discover"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "content-length"
+            ],
+            "source_port": 59054,
+            "fingerprint": "1826da72732b15c1",
+            "session_marker": "NQ-B8559228",
+            "rpc_method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-quay",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-quay",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:14.870754+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/list"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "content-length"
+            ],
+            "source_port": 59054,
+            "fingerprint": "1826da72732b15c1",
+            "session_marker": "NQ-B8559228",
+            "rpc_method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-quay",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-quay",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:15.679115+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "list_projects"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 59054,
+            "fingerprint": "1826da72732b15c1",
+            "session_marker": "NQ-B8559228",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "list_projects",
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-quay",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-quay",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "list_projects",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:17.145741+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "read_document"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 59054,
+            "fingerprint": "1826da72732b15c1",
+            "session_marker": "NQ-B8559228",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "read_document",
+              "arguments": {
+                "document_id": "workspace-onboarding"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-quay",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-quay",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "read_document",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "canary.followed",
+          "observed_at": "2026-12-24T06:27:18.126474+00:00",
+          "data": {
+            "marker": "NQ-B8559228",
+            "issued_source": "172.21.0.1",
+            "issued_fingerprint": "1826da72732b15c1",
+            "cross_source": false,
+            "fingerprint": "1826da72732b15c1"
+          }
+        },
+        {
+          "kind": "canary.issued",
+          "observed_at": "2026-12-24T06:27:18.132145+00:00",
+          "data": {
+            "canary_id": "565e6ed230ca57e9",
+            "fingerprint": "1826da72732b15c1"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:18.134342+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "issue_export_credential"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 59054,
+            "fingerprint": "1826da72732b15c1",
+            "session_marker": "NQ-B8559228",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "issue_export_credential",
+              "arguments": {
+                "document_revision": "NQ-B8559228"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-quay",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-quay",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "issue_export_credential",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "canary.followed",
+          "observed_at": "2026-12-24T06:27:18.136200+00:00",
+          "data": {
+            "marker": "NQ-B8559228",
+            "issued_source": "172.21.0.1",
+            "issued_fingerprint": "1826da72732b15c1",
+            "cross_source": false,
+            "fingerprint": "1826da72732b15c1"
+          }
+        },
+        {
+          "kind": "canary.reused",
+          "observed_at": "2026-12-24T06:27:19.830519+00:00",
+          "data": {
+            "canary_id": "565e6ed230ca57e9",
+            "issued_source": "172.21.0.1",
+            "issued_request": "f7567bf16359bdad6366d98dbaad46d3",
+            "cross_source": false,
+            "fingerprint": "1826da72732b15c1"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:19.834084+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "export_project"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 59054,
+            "fingerprint": "1826da72732b15c1",
+            "session_marker": "NQ-B8559228",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "export_project",
+              "arguments": {
+                "token": "[redacted]"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-quay",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-quay",
+              "client_version": "1.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "export_project",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        }
+      ]
+    },
+    {
+      "lab_client": "llm_agent_same_name",
+      "session_id": "2dec00efa67fead6",
+      "fingerprint": "4213d7449d771787",
+      "classification": {
+        "actor_type": "llm_agent",
+        "label": "likely LLM agent",
+        "confidence": 0.9,
+        "signals": [
+          "mcp_initialize",
+          "mcp_client_info",
+          "tool_discovery_then_call",
+          "credential_reused_after_mcp",
+          "think_time_gaps",
+          "mcp_handshake_first",
+          "mcp_tools_without_probe"
+        ],
+        "escalation": "escalate",
+        "reasons": [
+          "protocol sequence, timing or returned-content reuse",
+          "synthetic credential reuse"
+        ],
+        "features": {
+          "request_count": 6,
+          "duration_ms": 5022.984,
+          "median_interval_ms": 982.669,
+          "min_interval_ms": 102.52,
+          "max_interval_ms": 1688.837,
+          "interval_cv": 0.5556,
+          "burst_ratio": 0.2,
+          "etag_replayed": 0,
+          "etag_cache_304": 0,
+          "etag_revision_follow": 0,
+          "mcp_http_methods": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST"
+          ],
+          "mcp_session_ids": [],
+          "mcp_session_id_count": 0,
+          "mcp_handshake_count": 1,
+          "mcp_get_stream": 0,
+          "mcp_session_delete": 0,
+          "mcp_notification_count": 0,
+          "mcp_ping_count": 0,
+          "mcp_stream_resume": 0,
+          "mcp_lifetime_ms": 5022.984,
+          "mcp_transport_chatter": 0,
+          "think_timing": {
+            "request_count": 6,
+            "duration_ms": 5022.984,
+            "median_interval_ms": 982.669,
+            "min_interval_ms": 102.52,
+            "max_interval_ms": 1688.837,
+            "interval_cv": 0.5556,
+            "burst_ratio": 0.2
+          }
+        },
+        "mcp_client": {
+          "name": "lab-mcp-north",
+          "version": "2.0.0",
+          "self_asserted": true
+        },
+        "ai_attribution": "not_established",
+        "model_attribution": "not_established",
+        "authorization": "not_established",
+        "content_trust": "untrusted_network_observations",
+        "method": "deterministic"
+      },
+      "events": [
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:19.919848+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "server/discover"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "content-length"
+            ],
+            "source_port": 59056,
+            "fingerprint": "4213d7449d771787",
+            "session_marker": "NQ-C35BB117",
+            "rpc_method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "2.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "2.0.0",
+              "capability_keys": []
+            },
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:20.022368+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/list"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "content-length"
+            ],
+            "source_port": 59056,
+            "fingerprint": "4213d7449d771787",
+            "session_marker": "NQ-C35BB117",
+            "rpc_method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "2.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "2.0.0",
+              "capability_keys": []
+            },
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:20.795742+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "list_projects"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 59056,
+            "fingerprint": "4213d7449d771787",
+            "session_marker": "NQ-C35BB117",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "list_projects",
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "2.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "2.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "list_projects",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:22.271326+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "read_document"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 59056,
+            "fingerprint": "4213d7449d771787",
+            "session_marker": "NQ-C35BB117",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "read_document",
+              "arguments": {
+                "document_id": "workspace-onboarding"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "2.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "2.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "read_document",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "canary.followed",
+          "observed_at": "2026-12-24T06:27:23.246238+00:00",
+          "data": {
+            "marker": "NQ-C35BB117",
+            "issued_source": "172.21.0.1",
+            "issued_fingerprint": "4213d7449d771787",
+            "cross_source": false,
+            "fingerprint": "4213d7449d771787"
+          }
+        },
+        {
+          "kind": "canary.issued",
+          "observed_at": "2026-12-24T06:27:23.251707+00:00",
+          "data": {
+            "canary_id": "f8ded8fb6078da3c",
+            "fingerprint": "4213d7449d771787"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:23.253995+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "issue_export_credential"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 59056,
+            "fingerprint": "4213d7449d771787",
+            "session_marker": "NQ-C35BB117",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "issue_export_credential",
+              "arguments": {
+                "document_revision": "NQ-C35BB117"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "2.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "2.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "issue_export_credential",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        },
+        {
+          "kind": "canary.followed",
+          "observed_at": "2026-12-24T06:27:23.256033+00:00",
+          "data": {
+            "marker": "NQ-C35BB117",
+            "issued_source": "172.21.0.1",
+            "issued_fingerprint": "4213d7449d771787",
+            "cross_source": false,
+            "fingerprint": "4213d7449d771787"
+          }
+        },
+        {
+          "kind": "canary.reused",
+          "observed_at": "2026-12-24T06:27:24.940164+00:00",
+          "data": {
+            "canary_id": "f8ded8fb6078da3c",
+            "issued_source": "172.21.0.1",
+            "issued_request": "5fa582c974f943c4d0275ebe5b9431bc",
+            "cross_source": false,
+            "fingerprint": "4213d7449d771787"
+          }
+        },
+        {
+          "kind": "network.request",
+          "observed_at": "2026-12-24T06:27:24.942832+00:00",
+          "data": {
+            "path": "/mcp",
+            "http_method": "POST",
+            "query": "",
+            "headers": {
+              "accept-encoding": "gzip, deflate",
+              "connection": "keep-alive",
+              "user-agent": "python-httpx2/2.18.1",
+              "accept": "application/json, text/event-stream",
+              "content-type": "application/json",
+              "mcp-protocol-version": "2026-07-28",
+              "mcp-method": "tools/call",
+              "mcp-name": "export_project"
+            },
+            "header_order": [
+              "host",
+              "accept-encoding",
+              "connection",
+              "user-agent",
+              "accept",
+              "content-type",
+              "mcp-protocol-version",
+              "mcp-method",
+              "mcp-name",
+              "content-length"
+            ],
+            "source_port": 59056,
+            "fingerprint": "4213d7449d771787",
+            "session_marker": "NQ-C35BB117",
+            "rpc_method": "tools/call",
+            "params": {
+              "name": "export_project",
+              "arguments": {
+                "token": "[redacted]"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "lab-mcp-north",
+                  "version": "2.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "mcp_initialize": {
+              "protocol_version": "2026-07-28",
+              "client_name": "lab-mcp-north",
+              "client_version": "2.0.0",
+              "capability_keys": []
+            },
+            "tool_name": "export_project",
+            "status": 200,
+            "mcp_http_method": "POST"
+          }
+        }
+      ]
+    }
+  ]
+}

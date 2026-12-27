@@ -1,0 +1,18 @@
+# Private VM baseline. Replace inherited bindings even if SENSOR_BIND is set.
+services:
+  ingress:
+    ports: !override ["127.0.0.1:8080:8080"]
+    environment:
+      DEPLOYMENT_PROFILE: lan
+      TRUSTED_PROXY_CIDRS: ""
+  sensor:
+    environment:
+      DEPLOYMENT_PROFILE: lan
+      SENSOR_ID: "${CLOUD_SENSOR_ID:?Set CLOUD_SENSOR_ID to a stable, unique deployment identifier}"
+  control:
+    ports: !override ["127.0.0.1:8081:8081"]
+    environment:
+      DEPLOYMENT_PROFILE: lan
+      JEV_ENABLED: "false"
+      TYPESAFE_API_KEY_FILE: ""
+    secrets: !override [ingest_token, read_token, admin_token, pseudonym_salt]
