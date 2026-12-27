@@ -8,15 +8,15 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot.analysis import Analyzer
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.ingress import create_ingress
-from agent_honeypot.outbox import Outbox
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.sessions import classify_session, timing_features
-from agent_honeypot.store import Store
-from agent_honeypot.telemetry import capture_headers, redact_query
+from decoyloom.analysis import Analyzer
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.ingress import create_ingress
+from decoyloom.outbox import Outbox
+from decoyloom.sensor import create_sensor
+from decoyloom.sessions import classify_session, timing_features
+from decoyloom.store import Store
+from decoyloom.telemetry import capture_headers, redact_query
 
 
 @pytest.fixture

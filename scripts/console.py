@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse, Response
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from agent_honeypot.sessions import matches_exercise
+from decoyloom.sessions import matches_exercise
 
 HOME = Path.home() / ".local/share/north-quay"
 ASSETS = Path(__file__).with_name("console")
@@ -282,7 +282,7 @@ async def incident_report(database, page, session, get):
                 "issue_domain": "SECURITY",
                 "category": "THREAT_INTELLIGENCE",
                 "severity": "HIGH",
-                "tags": "agent-honeypot,canary-reuse",
+                "tags": "decoyloom,canary-reuse",
                 "type": "Honeypot Detection",
                 "is_excluded": False,
                 "is_starred": False,

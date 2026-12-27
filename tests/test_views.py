@@ -5,8 +5,8 @@ import httpx
 from mcp import Client
 from test_evidence_links import MARKER, pair
 
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
+from decoyloom.config import Settings
+from decoyloom.control import create_control
 
 
 async def test_management_views(tmp_path):

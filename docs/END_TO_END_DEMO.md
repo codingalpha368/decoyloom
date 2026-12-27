@@ -110,9 +110,9 @@ worker from the project directory. Point the variables at the private
 directories and Cortex environment file for this workstation:
 
 ```bash
-export VM_DIR="${VM_DIR:-$HOME/.local/share/agent-honeypot/sensor-vm}"
-export SIMULATOR_VM_DIR="${SIMULATOR_VM_DIR:-$HOME/.local/share/agent-honeypot/simulator-vm}"
-export CORTEX_ENV_FILE="${CORTEX_ENV_FILE:-$HOME/.config/agent-honeypot/cortex.env}"
+export VM_DIR="${VM_DIR:-$HOME/.local/share/decoyloom/sensor-vm}"
+export SIMULATOR_VM_DIR="${SIMULATOR_VM_DIR:-$HOME/.local/share/decoyloom/simulator-vm}"
+export CORTEX_ENV_FILE="${CORTEX_ENV_FILE:-$HOME/.config/decoyloom/cortex.env}"
 "$SIMULATOR_VM_DIR/start.sh"
 uv run python deploy/qemu/start_bridge.py \
   --vm-dir "$VM_DIR" \
@@ -214,7 +214,7 @@ source IP may match shared, reassigned or stale endpoint inventory.
 
 ## Delivery state and maintenance
 
-The forwarding module is `agent_honeypot.xsiam`. Its private SQLite ledger is
+The forwarding module is `decoyloom.xsiam`. Its private SQLite ledger is
 `$VM_DIR/private/xsiam-bridge.db`. The retained deployment ID plus
 sensor event UID identify an observation. Historical alerts were deliberately
 excluded when initializing this demonstration's cursor.

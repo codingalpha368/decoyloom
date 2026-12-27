@@ -7,13 +7,13 @@ import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.decoy import DISCOVERY_DOCUMENTS, PROMPT_NAMES, RESOURCE_URIS
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.sessions import classify_session
-from agent_honeypot.store import Store
-from agent_honeypot.ttp import RapidEnumeration, detect_request_ttps
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.decoy import DISCOVERY_DOCUMENTS, PROMPT_NAMES, RESOURCE_URIS
+from decoyloom.sensor import create_sensor
+from decoyloom.sessions import classify_session
+from decoyloom.store import Store
+from decoyloom.ttp import RapidEnumeration, detect_request_ttps
 
 
 @pytest.fixture

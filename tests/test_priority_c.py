@@ -8,15 +8,15 @@ import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 
-from agent_honeypot.canaries import classify_canary, is_canary_token
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.ingress import create_ingress
-from agent_honeypot.personas import PERSONAS, activate_persona, lookup_persona
-from agent_honeypot.security import redact
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.stix import export_session_bundle
-from agent_honeypot.store import Store
+from decoyloom.canaries import classify_canary, is_canary_token
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.ingress import create_ingress
+from decoyloom.personas import PERSONAS, activate_persona, lookup_persona
+from decoyloom.security import redact
+from decoyloom.sensor import create_sensor
+from decoyloom.stix import export_session_bundle
+from decoyloom.store import Store
 
 FORBIDDEN = (
     "honeypot",

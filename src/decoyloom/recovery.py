@@ -84,7 +84,7 @@ async def supervise(role, host, stop):
     attempts = 0
     while not stop.is_set():
         child = await asyncio.create_subprocess_exec(
-            sys.executable, "-m", "agent_honeypot.cli", role, "--host", host
+            sys.executable, "-m", "decoyloom.cli", role, "--host", host
         )
         failed = 0
         ready = None

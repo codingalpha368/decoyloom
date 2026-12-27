@@ -5,10 +5,10 @@ import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.management import stdio_server
-from agent_honeypot.sensor import create_sensor
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.management import stdio_server
+from decoyloom.sensor import create_sensor
 
 
 @pytest.fixture

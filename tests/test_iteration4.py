@@ -6,13 +6,13 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot.config import Settings
-from agent_honeypot.decoy import if_none_match
-from agent_honeypot.ingress import create_ingress
-from agent_honeypot.privacy import scrub_for_external
-from agent_honeypot.proxy import resolve_visitor_ip
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.sessions import classify_session
+from decoyloom.config import Settings
+from decoyloom.decoy import if_none_match
+from decoyloom.ingress import create_ingress
+from decoyloom.privacy import scrub_for_external
+from decoyloom.proxy import resolve_visitor_ip
+from decoyloom.sensor import create_sensor
+from decoyloom.sessions import classify_session
 
 SALT = "local-test-pseudonym-salt"
 

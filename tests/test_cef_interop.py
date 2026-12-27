@@ -11,12 +11,12 @@ import pytest
 from fastapi.testclient import TestClient
 from test_local_console import script
 
-from agent_honeypot import collectors
-from agent_honeypot.canaries import CANARY_TYPES
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.personas import PERSONAS, activate_persona, active_persona
-from agent_honeypot.sensor import create_sensor
+from decoyloom import collectors
+from decoyloom.canaries import CANARY_TYPES
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.personas import PERSONAS, activate_persona, active_persona
+from decoyloom.sensor import create_sensor
 
 # timberio/vector:0.49.0-debian. No mounts, published ports or network at runtime.
 VECTOR = "timberio/vector@sha256:6a56f8ee78e014d53a32fd7c6f6be9c18244fe861d938932fad8d6e65d3f5926"

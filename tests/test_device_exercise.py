@@ -108,8 +108,8 @@ def test_scenarios_on_real_sensor(scenario, tmp_path, monkeypatch):
 
     from fastapi.testclient import TestClient
 
-    from agent_honeypot.config import Settings
-    from agent_honeypot.sensor import create_sensor
+    from decoyloom.config import Settings
+    from decoyloom.sensor import create_sensor
 
     app = create_sensor(
         Settings(spool_path=str(tmp_path / "lab.db"), ingress_token="i" * 48, ingest_token="j" * 48)
@@ -152,8 +152,8 @@ def test_scenarios_on_real_sensor(scenario, tmp_path, monkeypatch):
         if scenario == "relay":
             from contextlib import closing
 
-            from agent_honeypot.store import Store
-            from agent_honeypot.views import project
+            from decoyloom.store import Store
+            from decoyloom.views import project
 
             with closing(Store(Settings(db_path=str(tmp_path / "events.db")))) as store:
                 for row in app.state.outbox.db.execute("SELECT payload FROM pending ORDER BY id"):

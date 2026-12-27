@@ -4,13 +4,13 @@ evaluation_interval: 15s
 tests:
   - interval: 15s
     input_series:
-      - series: 'agent_honeypot_sensors{job="agent-honeypot"}'
+      - series: 'decoyloom_sensors{job="decoyloom"}'
         values: '1x8'
-      - series: 'agent_honeypot_sensors_stale{job="agent-honeypot"}'
+      - series: 'decoyloom_sensors_stale{job="decoyloom"}'
         values: '0 1x7'
-      - series: 'agent_honeypot_queue_limit{job="agent-honeypot"}'
+      - series: 'decoyloom_queue_limit{job="decoyloom"}'
         values: '10000x8'
-      - series: 'agent_honeypot_max_pending_events{job="agent-honeypot"}'
+      - series: 'decoyloom_max_pending_events{job="decoyloom"}'
         values: '7999 8000x7'
     alert_rule_test:
       - eval_time: 1m
@@ -19,12 +19,12 @@ tests:
       - eval_time: 75s
         alertname: HoneypotDeliveryPressure
         exp_alerts:
-          - exp_labels: {job: agent-honeypot, severity: warning}
+          - exp_labels: {job: decoyloom, severity: warning}
             exp_annotations:
               summary: Check the sensor outbox before it fills.
       - eval_time: 75s
         alertname: HoneypotSensorSilent
         exp_alerts:
-          - exp_labels: {job: agent-honeypot, severity: critical}
+          - exp_labels: {job: decoyloom, severity: critical}
             exp_annotations:
               summary: Check sensor heartbeats and the private ingestion path.

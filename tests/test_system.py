@@ -8,13 +8,13 @@ import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 
-from agent_honeypot.analysis import Analyzer
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.outbox import Outbox
-from agent_honeypot.security import redact
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.store import Store
+from decoyloom.analysis import Analyzer
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.outbox import Outbox
+from decoyloom.security import redact
+from decoyloom.sensor import create_sensor
+from decoyloom.store import Store
 
 
 @pytest.fixture
@@ -340,7 +340,7 @@ def test_trusted_ingress_preserves_peer_and_rejects_spoofing(settings):
 
 
 def test_ingress_fixed_destination_and_header_overwrite(settings):
-    from agent_honeypot.ingress import create_ingress
+    from decoyloom.ingress import create_ingress
 
     calls = []
 
@@ -368,7 +368,7 @@ def test_ingress_fixed_destination_and_header_overwrite(settings):
 async def test_live_sdk_jev_contract_with_mock_transport(settings, linked):
     import httpx2
 
-    from agent_honeypot.analysis import ACTORS, ESCALATIONS, INTENTS, evaluate_jev
+    from decoyloom.analysis import ACTORS, ESCALATIONS, INTENTS, evaluate_jev
 
     calls = []
 

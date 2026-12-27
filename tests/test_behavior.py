@@ -5,10 +5,10 @@ import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 
-from agent_honeypot.behavior import document_evidence, summarize
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.sensor import create_sensor
+from decoyloom.behavior import document_evidence, summarize
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.sensor import create_sensor
 
 
 def step(number, outcome, **values):
@@ -128,7 +128,7 @@ async def test_rest_observations_visible_on_management_mcp(tmp_path):
     ],
 )
 def test_unrelated_or_failed_tool_does_not_count_as_recovery(changes):
-    from agent_honeypot.sessions import classify_session
+    from decoyloom.sessions import classify_session
 
     data = {
         "http_method": "POST",
@@ -147,7 +147,7 @@ def test_unrelated_or_failed_tool_does_not_count_as_recovery(changes):
 
 
 def test_interaction_profile_filters_chatter_and_unknown_names():
-    from agent_honeypot.behavior import interaction_profile
+    from decoyloom.behavior import interaction_profile
 
     rows = [
         step(1, "missing"),

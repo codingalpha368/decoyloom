@@ -6,4 +6,4 @@ COPY pyproject.toml uv.lock ./
 COPY src ./src
 RUN chmod -R a+rX /app/src && uv sync --frozen --no-dev
 USER 10001:10001
-ENTRYPOINT ["/app/.venv/bin/agent-honeypot"]
+ENTRYPOINT ["/app/.venv/bin/decoyloom"]

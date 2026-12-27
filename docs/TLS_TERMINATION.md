@@ -75,8 +75,8 @@ This is an illustrative configuration, not a deployment artifact:
 server {
     listen 443 ssl;
     server_name sensor.example.invalid;
-    ssl_certificate     /etc/agent-honeypot/tls/fullchain.pem;
-    ssl_certificate_key /etc/agent-honeypot/tls/privkey.pem;
+    ssl_certificate     /etc/decoyloom/tls/fullchain.pem;
+    ssl_certificate_key /etc/decoyloom/tls/privkey.pem;
     client_max_body_size 8k;
 
     location / {

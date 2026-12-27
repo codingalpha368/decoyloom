@@ -6,9 +6,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from test_store_capacity import benchmark
 
-from agent_honeypot import delivery, store
-from agent_honeypot.config import Settings
-from agent_honeypot.outbox import Outbox
+from decoyloom import delivery, store
+from decoyloom.config import Settings
+from decoyloom.outbox import Outbox
 
 
 @pytest.fixture

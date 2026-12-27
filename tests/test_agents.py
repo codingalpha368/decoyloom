@@ -9,10 +9,10 @@ import pytest
 from mcp import Client
 from test_system import auth, event
 
-from agent_honeypot.agents import Orchestrator
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.store import Store
+from decoyloom.agents import Orchestrator
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.store import Store
 
 
 @pytest.fixture
@@ -242,7 +242,7 @@ async def test_no_cloud_on_changed_provider_or_zero_budget(settings, changed):
 
 
 def test_reject_unsupported_export_and_untrusted_fields():
-    from agent_honeypot.advisors import validated
+    from decoyloom.advisors import validated
 
     decision = {"objective": "export_attempt", "pivot": "session_history", "exercise": "none"}
     with pytest.raises(ValueError):
@@ -256,7 +256,7 @@ async def test_passive_history_is_private_temporary_and_evidence_bound(
 ):
     import os
 
-    from agent_honeypot import incident
+    from decoyloom import incident
 
     path = tmp_path / "groups.json"
     monkeypatch.setattr(incident, "SNAPSHOT", path)

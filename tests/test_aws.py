@@ -72,8 +72,8 @@ def test_viewer_identity_requires_one_claim_and_trusted_alb():
     import httpx
     from fastapi.testclient import TestClient
 
-    from agent_honeypot.config import Settings
-    from agent_honeypot.ingress import create_ingress
+    from decoyloom.config import Settings
+    from decoyloom.ingress import create_ingress
 
     def upstream(request):
         assert "x-nq-viewer" not in request.headers

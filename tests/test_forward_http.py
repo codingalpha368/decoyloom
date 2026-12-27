@@ -70,7 +70,7 @@ async def test_delivery(forward, tmp_path, status):
         payload = json.loads(request.content)
         assert len(payload["logs"]) == 1
         line = payload["logs"][0]["log"]
-        assert line.startswith("CEF:0|North Quay|Agent Honeypot|2.3.1|canary_reused|")
+        assert line.startswith("CEF:0|North Quay|Decoyloom|2.3.1|canary_reused|")
         assert "spt=32100" in line and "act=/api/files/{id}" in line and "cn3=2" in line
         assert len(line.splitlines()) == 1
         sent.append(payload)

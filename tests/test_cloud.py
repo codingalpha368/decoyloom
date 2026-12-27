@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from agent_honeypot.config import Settings
+from decoyloom.config import Settings
 
 ROOT = Path(__file__).resolve().parents[1]
 

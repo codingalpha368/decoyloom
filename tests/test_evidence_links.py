@@ -6,11 +6,11 @@ import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.sensor import create_sensor, response_evidence
-from agent_honeypot.store import Store
-from agent_honeypot.telemetry import extract_markers
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.sensor import create_sensor, response_evidence
+from decoyloom.store import Store
+from decoyloom.telemetry import extract_markers
 
 MARKER = "NQ-" + "A" * 24
 

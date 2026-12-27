@@ -11,13 +11,13 @@ from mcp import Client
 from test_priority_c import pending
 from test_system import auth, event
 
-from agent_honeypot import architect
-from agent_honeypot.agents import Orchestrator
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.personas import PERSONAS, activate_persona, active_persona
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.store import Store
+from decoyloom import architect
+from decoyloom.agents import Orchestrator
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.personas import PERSONAS, activate_persona, active_persona
+from decoyloom.sensor import create_sensor
+from decoyloom.store import Store
 
 
 @pytest.fixture

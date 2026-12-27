@@ -6,12 +6,12 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot.config import Settings
-from agent_honeypot.conversations import Conversations
-from agent_honeypot.ingress import create_ingress
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.store import Store
-from agent_honeypot.telemetry import SESSION_IDLE_SECONDS
+from decoyloom.config import Settings
+from decoyloom.conversations import Conversations
+from decoyloom.ingress import create_ingress
+from decoyloom.sensor import create_sensor
+from decoyloom.store import Store
+from decoyloom.telemetry import SESSION_IDLE_SECONDS
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ def settings(tmp_path):
 def test_capacity_expiry_and_ambiguity(monkeypatch):
     now = 0
     monkeypatch.setattr(
-        "agent_honeypot.conversations.time", type("Clock", (), {"monotonic": lambda: now})
+        "decoyloom.conversations.time", type("Clock", (), {"monotonic": lambda: now})
     )
     hints = Conversations(capacity=2, per_client=2)
 

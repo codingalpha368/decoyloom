@@ -10,7 +10,7 @@ def render_metrics(store):
     lines = []
 
     def gauge(name, description, value):
-        key = "agent_honeypot_" + name
+        key = "decoyloom_" + name
         lines.extend([f"# HELP {key} {description}", f"# TYPE {key} gauge", f"{key} {value}"])
 
     with store.lock:

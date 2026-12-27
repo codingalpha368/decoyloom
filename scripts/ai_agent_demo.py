@@ -18,7 +18,7 @@ import httpx
 from mcp import Client
 from mcp.types import Implementation
 
-from agent_honeypot.security import redact
+from decoyloom.security import redact
 
 TARGET = "http://10.88.0.2:8080/mcp"
 READ_TOOLS = {"list_projects", "search_documents", "read_document"}

@@ -141,7 +141,7 @@ class Xsiam:
 
     async def send(self, line):
         result = await self.client.post(
-            "/logs/v1/event", json={"logs": [{"source": "agent-honeypot", "log": line}]}
+            "/logs/v1/event", json={"logs": [{"source": "decoyloom", "log": line}]}
         )
         result.raise_for_status()
         if str(result.json().get("error")).lower() != "false":

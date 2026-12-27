@@ -7,13 +7,13 @@ import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 
-from agent_honeypot.analysis import prepare_jev_state
-from agent_honeypot.config import Settings
-from agent_honeypot.privacy import pseudonymize_ip, scrub_for_external
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.sessions import classify_session
-from agent_honeypot.store import Store
-from agent_honeypot.telemetry import header_order, mcp_initialize
+from decoyloom.analysis import prepare_jev_state
+from decoyloom.config import Settings
+from decoyloom.privacy import pseudonymize_ip, scrub_for_external
+from decoyloom.sensor import create_sensor
+from decoyloom.sessions import classify_session
+from decoyloom.store import Store
+from decoyloom.telemetry import header_order, mcp_initialize
 
 
 @pytest.fixture

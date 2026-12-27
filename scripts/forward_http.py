@@ -18,13 +18,13 @@ from pathlib import Path
 import httpx
 from console import CONTROL, HOME, incident_report
 
-from agent_honeypot import collectors
-from agent_honeypot.canaries import CANARY_TYPES, DEFAULT_SCOPES
-from agent_honeypot.cef_ledger import CefLedger as DeliveryLedger
-from agent_honeypot.decoy import DISCOVERY_DOCUMENTS, PROMPT_NAMES, RESOURCE_URIS
-from agent_honeypot.personas import PERSONAS, revision_pattern
-from agent_honeypot.sessions import matches_exercise
-from agent_honeypot.ttp import TTP_FLAGS
+from decoyloom import collectors
+from decoyloom.canaries import CANARY_TYPES, DEFAULT_SCOPES
+from decoyloom.cef_ledger import CefLedger as DeliveryLedger
+from decoyloom.decoy import DISCOVERY_DOCUMENTS, PROMPT_NAMES, RESOURCE_URIS
+from decoyloom.personas import PERSONAS, revision_pattern
+from decoyloom.sessions import matches_exercise
+from decoyloom.ttp import TTP_FLAGS
 
 # One owner may receive observations from several built-in workspace personas.
 CATALOG = frozenset(doc["id"] for persona in PERSONAS.values() for doc in persona.documents)
@@ -439,7 +439,7 @@ def event_cef(event, destination=None, port=8080, parent=None):
         "msg": json.dumps(metadata, separators=(",", ":")),
     }
     extension = " ".join(f"{k}={escape(v)}" for k, v in fields.items() if v is not None and v != "")
-    return f"CEF:0|North Quay|Agent Honeypot|2.3.1|{kind}|{kind}|{severity}|{extension}"
+    return f"CEF:0|North Quay|Decoyloom|2.3.1|{kind}|{kind}|{severity}|{extension}"
 
 
 def heartbeat(ledger, elapsed_ms=None):
@@ -574,7 +574,7 @@ def cef(record, destination=None, port=8080):
         ),
     }
     extension = " ".join(f"{k}={escape(v)}" for k, v in fields.items() if v is not None and v != "")
-    return f"CEF:0|North Quay|Agent Honeypot|2.3.1|{rule}|{name}|{severity}|{extension}"
+    return f"CEF:0|North Quay|Decoyloom|2.3.1|{rule}|{name}|{severity}|{extension}"
 
 
 async def batch(control, collector, ledger, database, after, minimum, destination=None, port=8080):

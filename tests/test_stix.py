@@ -9,11 +9,11 @@ import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.investigations import STAGES
-from agent_honeypot.management import build_management
-from agent_honeypot.stix import (
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.investigations import STAGES
+from decoyloom.management import build_management
+from decoyloom.stix import (
     ALERT_RULES,
     RULE_MAPPINGS,
     STAGE_MAPPINGS,
@@ -25,8 +25,8 @@ from agent_honeypot.stix import (
     session_attack_mapping,
     valid_technique_id,
 )
-from agent_honeypot.store import Store
-from agent_honeypot.ttp import TTP_FLAGS
+from decoyloom.store import Store
+from decoyloom.ttp import TTP_FLAGS
 
 STIX_ID = re.compile(
     r"^(bundle|identity|marking-definition|attack-pattern|indicator|ipv4-addr|"
@@ -65,7 +65,7 @@ def auth(token):
 
 
 def store_alert_rules():
-    text = Path("src/agent_honeypot/store.py").read_text()
+    text = Path("src/decoyloom/store.py").read_text()
     return set(STORE_RULE.findall(text)) | set(TTP_FLAGS)
 
 

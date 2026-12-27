@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 test -z "$(git status --porcelain)" || { echo "Commit or isolate pending changes first." >&2; exit 1; }
 rev=$(git rev-parse HEAD)
-tag=agent-honeypot:$rev
+tag=decoyloom:$rev
 umask 077
 mkdir -p dist
 stage=$(mktemp -d)

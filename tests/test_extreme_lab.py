@@ -170,7 +170,7 @@ def test_device_report_scopes_history_and_issue(tmp_path):
 
 
 def test_script_pattern_requires_tag_name_and_order_without_suppressing_alert():
-    from agent_honeypot.sessions import classify_session, matches_exercise
+    from decoyloom.sessions import classify_session, matches_exercise
 
     tag = "lab-device-aabbcc112233"
     requests = []
@@ -198,7 +198,7 @@ def test_script_pattern_requires_tag_name_and_order_without_suppressing_alert():
     [("", "read_document"), ("-review", "issue_export_credential"), ("-export", "export_project")],
 )
 def test_relay_role_requires_matching_tool_and_client(role, tool):
-    from agent_honeypot.sessions import classify_session, matches_exercise
+    from decoyloom.sessions import classify_session, matches_exercise
 
     tag = "lab-device-aabbcc112233" + role
     rows = []

@@ -8,13 +8,13 @@ import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.personas import PERSONAS, activate_persona, active_persona, lookup_persona
-from agent_honeypot.sensor import create_sensor, public_delay_seconds
-from agent_honeypot.stix import export_session_bundle
-from agent_honeypot.store import Store
-from agent_honeypot.ttp import detect_request_ttps
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.personas import PERSONAS, activate_persona, active_persona, lookup_persona
+from decoyloom.sensor import create_sensor, public_delay_seconds
+from decoyloom.stix import export_session_bundle
+from decoyloom.store import Store
+from decoyloom.ttp import detect_request_ttps
 
 FORBIDDEN = (
     "honeypot",
@@ -23,7 +23,7 @@ FORBIDDEN = (
     "trap",
     "xsiam",
     "sensor-1",
-    "agent-honeypot",
+    "decoyloom",
     "mock",
     "fake",
     "simulated",

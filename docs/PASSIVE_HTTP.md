@@ -62,7 +62,7 @@ both a sensor record and an alert. Use the unique `externalId` for each.
 For example, query the collector dataset with the matching event ID.
 
 ```text
-dataset = north_quay_agent_honeypot_raw
+dataset = north_quay_decoyloom_raw
 | filter cn2 = 123
 | fields _time, cefDeviceEventClassId, externalId, cn1, cn2, cs1
 ```

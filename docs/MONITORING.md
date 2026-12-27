@@ -27,13 +27,13 @@ example without a private connection.
 
 ```yaml
 scrape_configs:
-  - job_name: agent-honeypot
+  - job_name: decoyloom
     scrape_interval: 30s
     scrape_timeout: 5s
     metrics_path: /metrics
     authorization:
       type: Bearer
-      credentials_file: /etc/prometheus/secrets/agent-honeypot
+      credentials_file: /etc/prometheus/secrets/decoyloom
     static_configs:
       - targets: ["127.0.0.1:8081"]
 ```

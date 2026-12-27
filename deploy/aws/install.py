@@ -50,7 +50,7 @@ def main():
     os.umask(0o077)
     manifest = json.loads(Path("release.json").read_text())
     tag = manifest["tag"]
-    if not re.fullmatch(r"agent-honeypot:[a-f0-9]{40}", tag):
+    if not re.fullmatch(r"decoyloom:[a-f0-9]{40}", tag):
         parser.error("Unexpected release tag")
     subprocess.run(["docker", "load", "-i", "image.tar"], check=True)
     actual = subprocess.check_output(

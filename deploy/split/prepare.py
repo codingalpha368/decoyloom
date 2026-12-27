@@ -25,7 +25,7 @@ def provision(output, receiver, public, sensor_id, image):
         raise ValueError("Receiver must be a private IPv4 address")
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", sensor_id):
         raise ValueError("Invalid sensor id")
-    if not re.fullmatch(r"agent-honeypot:[a-f0-9]{40}", image):
+    if not re.fullmatch(r"decoyloom:[a-f0-9]{40}", image):
         raise ValueError("Use the commit-tagged release image")
     if ROOT in output.resolve().parents:
         raise ValueError("Keep role secrets outside the checkout")

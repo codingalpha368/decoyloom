@@ -1,7 +1,7 @@
 # Isolated internet-facing overlay. Do not apply this until the hardening
 # checklist in docs/EXTERNAL_SENSOR.md is complete. This file does not publish
 # the control API and does not bind the decoy to a public address by itself.
-name: agent-honeypot
+name: decoyloom
 services:
   control:
     environment:

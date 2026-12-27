@@ -52,7 +52,7 @@ test requires free loopback ports 8080 and 8081 and unused private networks
 ```bash
 uv sync --frozen
 uv run pytest -q
-docker build --platform linux/amd64 -t "agent-honeypot:$(git rev-parse HEAD)" .
+docker build --platform linux/amd64 -t "decoyloom:$(git rev-parse HEAD)" .
 deploy/split/test-link.sh
 ```
 
@@ -72,7 +72,7 @@ private address. Keep the latter static.
 
 ```bash
 umask 077
-IMAGE="agent-honeypot:$(git rev-parse HEAD)"
+IMAGE="decoyloom:$(git rev-parse HEAD)"
 docker build --platform linux/amd64 -t "$IMAGE" .
 python3 deploy/split/prepare.py --out "$HOME/nq-pair" --id north-quay-hel-01 \
   --public-ip 192.0.2.44 --receiver 10.77.0.2 --image "$IMAGE"

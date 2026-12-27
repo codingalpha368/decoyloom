@@ -10,8 +10,8 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
-from agent_honeypot.config import Settings
-from agent_honeypot.store import Store
+from decoyloom.config import Settings
+from decoyloom.store import Store
 
 
 def observation(index):

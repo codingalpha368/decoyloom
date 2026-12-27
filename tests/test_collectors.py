@@ -10,10 +10,10 @@ import httpx
 import pytest
 from test_local_console import script
 
-from agent_honeypot import collectors
-from agent_honeypot.xsiam import DeliveryLedger
+from decoyloom import collectors
+from decoyloom.xsiam import DeliveryLedger
 
-LINE = "CEF:0|North Quay|Agent Honeypot|2.3.1|canary_reused|Credential reused|8|msg=Helsinki €"
+LINE = "CEF:0|North Quay|Decoyloom|2.3.1|canary_reused|Credential reused|8|msg=Helsinki €"
 
 
 def profile(tmp_path, name, url, extra=""):

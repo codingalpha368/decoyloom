@@ -6,7 +6,7 @@ PartOf=docker.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/agent-honeypot-egress ens2
+ExecStart=/usr/local/sbin/decoyloom-egress ens2
 RemainAfterExit=yes
 
 [Install]

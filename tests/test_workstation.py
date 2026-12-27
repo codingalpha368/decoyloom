@@ -23,7 +23,7 @@ def test_prepare_private_home(tmp_path):
     assert "JEV_ENABLED=false" in (home / ".env").read_text()
     mcp = (home / "owner-mcp.json").read_text()
     assert key.strip() not in mcp
-    assert json.loads(mcp)["mcpServers"]["agent-honeypot-control"]["env"]["READ_TOKEN_FILE"] == str(
+    assert json.loads(mcp)["mcpServers"]["decoyloom-control"]["env"]["READ_TOKEN_FILE"] == str(
         home / "secrets/read_token"
     )
     assert "127.0.0.1:8081:8081" in (home / "compose.override.yaml").read_text()
