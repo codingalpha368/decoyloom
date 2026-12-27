@@ -5,13 +5,14 @@ import asyncio
 import ipaddress
 import json
 from datetime import datetime
-from pathlib import Path
 
 import httpx
 
+from decoyloom.paths import workstation_home
+
 from .xsiam import api_post, cortex_client
 
-HOME = Path.home() / ".local/share/north-quay"
+HOME = workstation_home()
 FIELDS = (
     "_time",
     "event_id",

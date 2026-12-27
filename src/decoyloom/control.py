@@ -191,7 +191,7 @@ def create_control(settings: Settings | None = None, evaluator=None):
 
     app = FastAPI(
         title="Decoyloom Control API",
-        version="0.1.0",
+        version="0.2.0",
         lifespan=lifespan,
         docs_url="/docs",
         redoc_url=None,

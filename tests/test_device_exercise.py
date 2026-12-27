@@ -103,7 +103,11 @@ def test_refuse_non_lan_target(monkeypatch, target):
 
 
 @pytest.mark.parametrize("scenario", device.SCENARIOS)
-def test_scenarios_on_real_sensor(scenario, tmp_path, monkeypatch):
+@pytest.mark.parametrize("slug", ["north-quay", "helios-grid", "marlow-freight"])
+def test_scenarios_on_real_sensor(scenario, tmp_path, monkeypatch, slug):
+    from decoyloom.personas import PERSONAS
+
+    persona = PERSONAS[slug]
     from unittest.mock import AsyncMock
 
     from fastapi.testclient import TestClient
@@ -112,7 +116,15 @@ def test_scenarios_on_real_sensor(scenario, tmp_path, monkeypatch):
     from decoyloom.sensor import create_sensor
 
     app = create_sensor(
-        Settings(spool_path=str(tmp_path / "lab.db"), ingress_token="i" * 48, ingest_token="j" * 48)
+        Settings(
+            decoy_persona=slug,
+            decoy_org_name="Cedar Bay",
+            decoy_latency_ms=0,
+            decoy_latency_jitter_ms=0,
+            spool_path=str(tmp_path / "lab.db"),
+            ingress_token="i" * 48,
+            ingest_token="j" * 48,
+        )
     )
     app.state.outbox.flush = AsyncMock()
     with TestClient(app, client=("192.0.2.1", 12345)) as c:
@@ -136,7 +148,7 @@ def test_scenarios_on_real_sensor(scenario, tmp_path, monkeypatch):
 
         monkeypatch.setattr(device.http.client, "HTTPConnection", Connection)
         result = device.exercise("lab-device-check", scenario=scenario)
-        assert "nq_ws_" not in json.dumps(result)
+        assert persona.token_prefix not in json.dumps(result)
         kinds = [
             json.loads(row[0])["kind"]
             for row in app.state.outbox.db.execute("SELECT payload FROM pending")
@@ -145,7 +157,7 @@ def test_scenarios_on_real_sensor(scenario, tmp_path, monkeypatch):
         if scenario == "handoff":
             assert kinds.count("canary.followed") == 2
             assert result["rest_requests"] == 3 and result["mcp_requests"] == 0
-            assert "NQ-" not in json.dumps(result)
+            assert persona.marker_prefix not in json.dumps(result)
         assert ("canary.issued" in kinds) == (scenario in ("credential", "incident", "relay"))
         assert ("canary.reused" in kinds) == (scenario in ("incident", "relay"))
 
@@ -169,8 +181,8 @@ def test_scenarios_on_real_sensor(scenario, tmp_path, monkeypatch):
                     "network.request",
                     "canary.reused",
                 ]
-                assert "NQ-" not in json.dumps(graph)
-                assert "nq_ws_" not in json.dumps(graph)
+                assert persona.marker_prefix not in json.dumps(graph)
+                assert persona.token_prefix not in json.dumps(graph)
                 assert result["simulated_clients"] == 3 and result["mcp_requests"] == 9
                 for other in relay["sessions"][1:]:
                     assert project(store, "campaign-graph", other)["relays"] == [relay]

@@ -18,7 +18,9 @@ from pathlib import Path
 
 import httpx
 
-HOME = Path.home() / ".local/share/north-quay"
+from decoyloom.paths import workstation_home
+
+HOME = workstation_home()
 WINDOW = 15
 LIFETIME = 86400
 LIMIT = 4096

@@ -172,3 +172,67 @@ def test_workspace_name_saved_and_preserved(tmp_path, monkeypatch):
     assert env["DECOY_ORG_NAME"] == "Cedar Bay"
     env, _, _ = interview(monkeypatch, ["2", "", "", "", "", ""])
     assert env["DECOY_ORG_NAME"] == "North Quay"
+
+
+@pytest.mark.parametrize("running", [True, False])
+def test_upgrade_rolls_back_service_files_and_image(tmp_path, monkeypatch, running):
+    monkeypatch.chdir(tmp_path)
+    wizard.write(wizard.ROOT / "compose.yaml", "installed")
+    calls = []
+
+    def docker(*args, **kwargs):
+        calls.append(args)
+        if "inspect" in args:
+            return "sha256:" + "a" * 64
+        if "ps" in args:
+            return "control\nsensor\ningress\n" if running else ""
+
+    def compose(refresh=True):
+        if refresh:
+            wizard.write(wizard.ROOT / "compose.yaml", "candidate")
+        return ["compose"]
+
+    def start(args, force):
+        if not force:
+            raise OSError("failed health check")
+        calls.append(("restart",))
+
+    monkeypatch.setattr(wizard, "compose", compose)
+    monkeypatch.setattr(wizard, "docker", docker)
+    monkeypatch.setattr(wizard, "start", start)
+    with pytest.raises(wizard.SetupError, match="Previous release restored"):
+        wizard.upgrade()
+    assert (wizard.ROOT / "compose.yaml").read_text() == "installed"
+    assert calls[-2][:2] == ("image", "tag") and calls[-2][-1] == wizard.IMAGE
+    assert calls[-1] == (("restart",) if running else ("compose", "stop"))
+
+
+def test_upgrade_success_keeps_installed_compose_on_status(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    wizard.write(wizard.ROOT / "compose.yaml", "old")
+    wizard.write(wizard.ROOT / ".env", "INVESTIGATOR_PROVIDER=local")
+    Path("compose.yaml").write_text("new")
+    calls = []
+
+    def docker(*args, **kwargs):
+        calls.append(args)
+        if "inspect" in args:
+            return "sha256:" + "b" * 64
+        if "ps" in args:
+            return ""
+        if "config" in args:
+            return json.dumps(
+                {
+                    "services": {
+                        key: {"ports": [{"host_ip": "127.0.0.1", "published": port}]}
+                        for key, port in (("control", 8081), ("ingress", 8080))
+                    }
+                }
+            )
+
+    monkeypatch.setattr(wizard, "docker", docker)
+    wizard.compose(refresh=False)
+    assert (wizard.ROOT / "compose.yaml").read_text() == "old"
+    wizard.upgrade()
+    assert (wizard.ROOT / "compose.yaml").read_text() == "new"
+    assert "up" in calls[-2] and calls[-1][:2] == ("image", "rm")

@@ -9,6 +9,8 @@ services:
     restart: "no"
     ports: ["${LAN_ADDRESS:?Set the host private IPv4 address}:8080:8080"]
     environment:
+      DECOY_PERSONA: "${DECOY_PERSONA:-north-quay}"
+      DECOY_ORG_NAME: "${DECOY_ORG_NAME:-}"
       DEPLOYMENT_PROFILE: lan
       LAN_CLIENTS: "${LAN_CLIENTS:?Set the permitted private subnet}"
       INGRESS_TOKEN_FILE: /run/secrets/ingress_token

@@ -1,6 +1,7 @@
 import argparse
 import os
 import secrets
+import sys
 from pathlib import Path
 
 import uvicorn
@@ -9,7 +10,35 @@ from .config import Settings
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Decoyloom sensor and evidence control plane")
+    # Only use the installation that contains this module, never scripts from cwd.
+    management = (
+        "install",
+        "configure",
+        "upgrade",
+        "status",
+        "doctor",
+        "start",
+        "stop",
+        "forward",
+        "chatgpt-status",
+        "chatgpt-logout",
+        "workstation",
+    )
+    if len(sys.argv) > 1 and sys.argv[1] in management:
+        root = Path(__file__).resolve().parents[2]
+        workstation = sys.argv[1] == "workstation"
+        script = root / "scripts" / ("workstation.py" if workstation else "install.py")
+        if not (root / "install.sh").is_file() or not script.is_file():
+            sys.exit("Run this command from a Decoyloom checkout with uv run --frozen.")
+        os.chdir(root)
+        os.execv(
+            sys.executable,
+            [sys.executable, "-I", str(script), *sys.argv[2 if workstation else 1 :]],
+        )
+    parser = argparse.ArgumentParser(
+        description="Decoyloom sensor and evidence control plane",
+        epilog="Checkout commands: " + ", ".join(management),
+    )
     parser.add_argument("command", choices=["init", "sensor", "ingress", "control", "mcp"])
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int)
@@ -26,7 +55,13 @@ def main():
     if args.command == "init":
         folder = Path("secrets")
         folder.mkdir(mode=0o700, exist_ok=True)
-        for name in ("ingest_token", "read_token", "admin_token", "ingress_token", "pseudonym_salt"):
+        for name in (
+            "ingest_token",
+            "read_token",
+            "admin_token",
+            "ingress_token",
+            "pseudonym_salt",
+        ):
             path = folder / name
             fd = (
                 os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)

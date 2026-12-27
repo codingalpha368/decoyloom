@@ -8,7 +8,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p dist "$work/decoyloom"
 dest="$work/decoyloom"
-git archive --output="$work/code.tar" "$revision" install.sh scripts/install.py scripts/forward_http.py scripts/console.py scripts/device_exercise.py scripts/demo.py compose.yaml compose.advisor.yaml compose.chatgpt.yaml src Dockerfile .dockerignore .gitignore uv.lock pyproject.toml docs/INSTALL.md
+git archive --output="$work/code.tar" "$revision" LICENSE install.sh scripts/install.py scripts/forward_http.py scripts/console.py scripts/device_exercise.py scripts/demo.py compose.yaml compose.advisor.yaml compose.chatgpt.yaml src Dockerfile .dockerignore .gitignore uv.lock pyproject.toml docs/INSTALL.md
 tar -xf "$work/code.tar" -C "$dest"
 printf '%s\n' "$revision" > "$dest/REVISION"
 docker build -t decoyloom:private-install "$dest"

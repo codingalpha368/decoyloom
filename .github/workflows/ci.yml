@@ -44,3 +44,7 @@ jobs:
         run: uv run ruff check src tests scripts examples
       - name: Tests
         run: uv run pytest -q
+      - name: Validate deployment configuration
+        run: docker compose -f compose.yaml -f compose.internet.yaml config -q
+      - name: Test disposable loopback installation, replay and recovery
+        run: uv run --frozen python scripts/benchmark_local.py --outage

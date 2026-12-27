@@ -1,6 +1,6 @@
 # Local observation desk
 
-Run the workstation console from a trusted checkout on the same desktop as the loopback Compose stack. It expects the local control API at 127.0.0.1 port 8081 and decoy MCP at port 8080. The private deployment directory is `~/.local/share/north-quay`, mode 0700, with `secrets/read_token` mode 0600 and `data/control/events.db` under that directory. Use the existing deployment's paths. Never copy secrets into Git. This console is independent of the container image.
+Run the workstation console from a trusted checkout on the same desktop as the loopback Compose stack. It expects the local control API at 127.0.0.1 port 8081 and decoy MCP at port 8080. The private deployment directory is `~/.local/share/decoyloom/workstation`, mode 0700, with `secrets/read_token` mode 0600 and `data/control/events.db` under that directory. Use the existing deployment's paths. Never copy secrets into Git. This console is independent of the container image.
 
 ```bash
 uv sync --frozen
@@ -194,7 +194,7 @@ local name in `/etc/passwd` when unique. Account information stays outside
 the sensor, control, model inputs and event exports. The workstation owner
 must protect the helper, console, browser and local files.
 
-At most 2,048 receipts live in `~/.local/share/north-quay/local-receipts.db`.
+At most 2,048 receipts live in `~/.local/share/decoyloom/workstation/local-receipts.db`.
 The dashboard ignores receipts older than one hour. The helper prunes every
 minute and clears rows on startup and orderly shutdown. A crash can leave the
 file behind. This is logical deletion. Close the dashboard to clear its view.
@@ -347,7 +347,7 @@ missed observations.
 
 The workstation stores keyed digests, event and session references, the
 address administration bit, state and timestamps in a private SQLite file
-at `~/.local/share/north-quay/extreme.db`. The random key stays under
+at `~/.local/share/decoyloom/workstation/extreme.db`. The random key stays under
 `secrets/lab_memory`. Raw hardware addresses remain in memory. Up to 4,096
 observations are retained for 24 hours, with pruning while running. Stopped
 observers may leave expired rows on disk until restarted. The dashboard

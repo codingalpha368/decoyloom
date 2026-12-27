@@ -6,3 +6,4 @@
 !src/
 !src/decoyloom/
 !src/decoyloom/*.py
+!LICENSE

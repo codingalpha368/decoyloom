@@ -22,7 +22,7 @@ Omit `--receiver` for the [existing XSIAM integration](PASSIVE_HTTP.md).
 For a named receiver, choose a lowercase name that starts with a letter
 and contains up to 32 letters, digits, underscores or hyphens. Create a
 private directory outside the repository. For example, for `archive` use
-`~/.local/share/north-quay/secrets/collectors/archive/` with mode 0700.
+`~/.local/share/decoyloom/workstation/secrets/collectors/archive/` with mode 0700.
 Place `receiver.toml` there with mode 0600. Set the actual destination
 with your SIEM administrator. The examples below use reserved names.
 
@@ -78,7 +78,7 @@ decoy address to report, never a forwarding destination.
 
 Compare `externalId` and `cn2` in each receiving dataset. Check the owner
 dashboard for a fresh poll and per-stream cursor. Named ledgers are stored
-below `~/.local/share/north-quay/receivers/NAME/`. Keep a receiver name
+below `~/.local/share/decoyloom/workstation/receivers/NAME/`. Keep a receiver name
 bound to one URL. To change destinations, choose a new name and starting
 cursors. Credential and certificate changes take effect after restart.
 Back up the ledger before maintenance. The worker periodically prunes

@@ -10,7 +10,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-home = Path.home() / ".local/share/north-quay"
+# Keep the bootstrap usable with plain python3 -I before starting any tools.
+base = Path.home() / ".local/share"
+home = base / "decoyloom/workstation"
+legacy = base / "north-quay"
+if legacy.is_dir() and not home.exists():
+    home = legacy
 root = Path(__file__).resolve().parents[1]
 tools = root / "scripts"
 python = root / ".venv/bin/python"
@@ -176,6 +181,8 @@ vlan = [
     "-p",
     "north-quay-vlan",
     "--env-file",
+    ".env",
+    "--env-file",
     ".vlan.env",
     "-f",
     "compose.vlan.yaml",
@@ -232,7 +239,7 @@ if cmd[:1] == ["lab"] and len(cmd) == 2:
     )
 if cmd not in (["summary"], ["activity"]):
     sys.exit(
-        "Usage: north-quay [summary|activity|dashboard|investigate|backup|resources|lab|jev-on|jev-off|extreme-on|extreme-off|vlan-on|vlan-off|start|stop|status]"
+        "Usage: decoyloom workstation [summary|activity|dashboard|investigate|backup|resources|lab|jev-on|jev-off|extreme-on|extreme-off|vlan-on|vlan-off|start|stop|status]"
     )
 
 
@@ -246,7 +253,7 @@ def read(path):
             sys.exit(f"Control returned HTTP {response.status}")
         return json.load(response)
     except OSError:
-        sys.exit("Control unavailable. Check north-quay status.")
+        sys.exit("Control unavailable. Check decoyloom workstation status.")
     finally:
         conn.close()
 

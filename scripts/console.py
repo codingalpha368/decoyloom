@@ -21,9 +21,10 @@ from fastapi.responses import FileResponse, Response
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
+from decoyloom.paths import workstation_home
 from decoyloom.sessions import matches_exercise
 
-HOME = Path.home() / ".local/share/north-quay"
+HOME = workstation_home()
 ASSETS = Path(__file__).with_name("console")
 CONTROL = "http://127.0.0.1:8081"
 

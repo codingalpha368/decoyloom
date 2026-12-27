@@ -2,7 +2,7 @@ name: decoyloom
 services:
   control:
     build: .
-    image: decoyloom:0.1.0
+    image: decoyloom:0.2.0
     command: [control, --host, 0.0.0.0, --supervise]
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     restart: unless-stopped
@@ -49,7 +49,7 @@ services:
       driver: json-file
       options: {max-size: 10m, max-file: "3"}
   sensor:
-    image: decoyloom:0.1.0
+    image: decoyloom:0.2.0
     command: [sensor, --host, 0.0.0.0, --supervise]
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     restart: unless-stopped
@@ -88,7 +88,7 @@ services:
       driver: json-file
       options: {max-size: 10m, max-file: "3"}
   ingress:
-    image: decoyloom:0.1.0
+    image: decoyloom:0.2.0
     command: [ingress, --host, 0.0.0.0, --supervise]
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     restart: unless-stopped

@@ -25,7 +25,7 @@ accepted URL form is `https://api-TENANT.xdr.REGION.paloaltonetworks.com/logs/v1
 with lowercase host labels. Redirects and environment proxies are disabled.
 
 Use the existing private workstation directory
-`~/.local/share/north-quay/secrets/`. Store the URL in `collector_url` and
+`~/.local/share/decoyloom/workstation/secrets/`. Store the URL in `collector_url` and
 the raw token in `collector_token`, one value per file with mode 0600.
 Use a local secret manager or editor. Do not put keys in command arguments,
 the repository or sensor configuration.

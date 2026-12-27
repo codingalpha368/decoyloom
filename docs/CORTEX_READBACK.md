@@ -18,7 +18,7 @@ uv run python -m decoyloom.cortex_readback --alert 7 --destination 192.0.2.1 --p
 ```
 
 Preview reads only local control. For a live lookup, create
-`~/.local/share/north-quay/secrets/cortex_read.env` with mode 0600 using a
+`~/.local/share/decoyloom/workstation/secrets/cortex_read.env` with mode 0600 using a
 local secret manager. Set these variables in the file.
 
 - `CORTEX_MCP_PAPI_URL` holds the official HTTPS tenant API origin.

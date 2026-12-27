@@ -131,7 +131,7 @@ Read the [usage, eligibility and security notes](INSTALL.md#continue-with-chatgp
 before continuing. On a trusted checkout, use the state directory that
 contains the running stack's Compose file. For a manually initialized
 checkout this is the current directory. For the private workstation use
-`state="$HOME/.local/share/north-quay"`.
+`state="$HOME/.local/share/decoyloom/workstation"`.
 
 ```sh
 state="$PWD"

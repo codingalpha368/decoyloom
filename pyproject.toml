@@ -1,6 +1,8 @@
 [project]
 name = "decoyloom"
-version = "0.1.0"
+version = "0.2.0"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 description = "Isolated MCP/API deception sensor with authenticated evidence API and management MCP"
 requires-python = ">=3.12"
 dependencies = [

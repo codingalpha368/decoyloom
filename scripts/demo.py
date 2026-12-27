@@ -43,7 +43,9 @@ async def main():
     async with Client(sensor_url + "/mcp") as actor:
         tools = await actor.list_tools()
         await actor.call_tool("list_projects")
-        await actor.call_tool("read_document", {"document_id": "workspace-onboarding"})
+        preview = await actor.call_tool("read_document", {"document_id": "handover-notes.txt"})
+        if preview.is_error or preview.structured_content.get("id") != "handover-notes.txt":
+            raise RuntimeError("Demo document preview failed")
         issued = await actor.call_tool("issue_export_credential")
         assert not issued.is_error, "Decoy token tool failed"
         token = issued.structured_content["token"]

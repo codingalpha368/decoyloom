@@ -14,9 +14,11 @@ import httpx
 import uvicorn
 from fastapi import FastAPI, Request, Response
 
+from decoyloom.paths import workstation_home
+
 AUTHORITY = "127.0.0.1:18080"
 TARGET = httpx.URL("http://127.0.0.1:8080")
-HOME = Path.home() / ".local/share/north-quay"
+HOME = workstation_home()
 HEADERS = {
     "accept",
     "accept-language",

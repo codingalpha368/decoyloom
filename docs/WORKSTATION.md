@@ -57,9 +57,15 @@ python3 -I scripts/workstation.py status
 python3 -I scripts/workstation.py dashboard
 ```
 
+You can also use `uv run --frozen decoyloom workstation status` and the
+other workstation subcommands from this checkout. For compatibility, tools
+use an existing `~/.local/share/north-quay` directory if the new workstation
+directory is absent. Leave the existing directory in place. Creating both
+directories selects the new one. Credentials are never copied between them.
+
 Preparation builds a local image, generates distinct random credentials,
 and writes the [workstation override](../examples/compose.workstation.yaml)
-and owner MCP template with local paths under `~/.local/share/north-quay`.
+and owner MCP template with local paths under `~/.local/share/decoyloom/workstation`.
 It refuses to overwrite an existing setup. The owner MCP JSON refers to a
 local read-token file. Keep both private. Jev is disabled by default.
 Starting the stack publishes only loopback ports 8080 and 8081. The dashboard

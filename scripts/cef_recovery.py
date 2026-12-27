@@ -5,10 +5,10 @@ import json
 import os
 import sqlite3
 from contextlib import closing
-from pathlib import Path
 
 from decoyloom.cef_ledger import CefLedger
 from decoyloom.collectors import NAME
+from decoyloom.paths import workstation_home
 
 
 def main():
@@ -20,7 +20,7 @@ def main():
     args = parser.parse_args()
     if (args.attempt is None) != (args.decision is None):
         parser.error("Provide both --attempt and --decision to resolve a record")
-    folder = Path.home() / ".local/share/north-quay"
+    folder = workstation_home()
     if args.receiver is not None:
         if not NAME.fullmatch(args.receiver):
             parser.error("Invalid receiver name")

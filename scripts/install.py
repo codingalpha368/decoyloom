@@ -200,9 +200,10 @@ def docker(*args, capture=False):
     ).stdout
 
 
-def compose():
-    base = Path("compose.yaml").read_text().replace("decoyloom:0.1.0", IMAGE)
-    write(ROOT / "compose.yaml", base)
+def compose(refresh=True):
+    if refresh:
+        base = Path("compose.yaml").read_text().replace("decoyloom:0.2.0", IMAGE)
+        write(ROOT / "compose.yaml", base)
     args = [
         "compose",
         "-p",
@@ -214,10 +215,12 @@ def compose():
     ]
     env = (ROOT / ".env").read_text()
     if "INVESTIGATOR_PROVIDER=chatgpt" in env.splitlines():
-        write(ROOT / "chatgpt.yaml", Path("compose.chatgpt.yaml").read_text())
+        if refresh:
+            write(ROOT / "chatgpt.yaml", Path("compose.chatgpt.yaml").read_text())
         args += ["-f", str(ROOT / "chatgpt.yaml")]
     elif "INVESTIGATOR_MODEL=" in env:
-        write(ROOT / "advisor.yaml", Path("compose.advisor.yaml").read_text())
+        if refresh:
+            write(ROOT / "advisor.yaml", Path("compose.advisor.yaml").read_text())
         args += ["-f", str(ROOT / "advisor.yaml")]
     services = json.loads(docker(*args, "config", "--format", "json", capture=True))["services"]
     ports = sorted(
@@ -358,6 +361,58 @@ def sign_in():
     return model
 
 
+def load_image():
+    if Path("image.tar").is_file():
+        docker("load", "-i", "image.tar")
+    else:
+        docker("build", "-t", IMAGE, ".")
+
+
+def upgrade():
+    """Restore the installed service definitions and image on failed activation."""
+    # Do not touch the live evidence databases or OAuth grant during rollback.
+    paths = [ROOT / name for name in ("compose.yaml", "advisor.yaml", "chatgpt.yaml")]
+    previous = {p: p.read_text() if p.exists() else None for p in paths}
+    old_args = compose(refresh=False)
+    running = docker(*old_args, "ps", "--status", "running", "--services", capture=True)
+    services = set(running.split())
+    if services and services != {"sensor", "control", "ingress"}:
+        raise SetupError("Repair or stop the partial stack before upgrading.")
+    image = docker("image", "inspect", IMAGE, "--format", "{{.Id}}", capture=True).strip()
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+        raise SetupError("Unable to identify the installed image.")
+    backup = "decoyloom:rollback-" + secrets.token_hex(8)
+    docker("image", "tag", image, backup)
+    activating = False
+    try:
+        load_image()
+        args = compose()
+        activating = True
+        start(args, False)
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError, KeyboardInterrupt):
+        print("Upgrade failed. Restoring the previous image and service definitions.")
+        try:
+            for path, content in previous.items():
+                if content is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    write(path, content)
+            docker("image", "tag", backup, IMAGE)
+            if activating:
+                if services:
+                    start(old_args, True)
+                else:
+                    docker(*old_args, "stop")
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError, KeyboardInterrupt):
+            raise SetupError(
+                f"Recovery incomplete. Preserve {backup} and use your backup."
+            ) from None
+        raise SetupError(
+            "Previous release restored. Check the upgrade error before retrying."
+        ) from None
+    docker("image", "rm", backup)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -438,21 +493,19 @@ def main():
         if env["INVESTIGATOR_PROVIDER"] == "chatgpt":
             env["INVESTIGATOR_MODEL"] = sign_in()
         configure(env, files, options)
-    args = compose()
+    if cmd == "upgrade":
+        if yes("Recreate services from this release after backing up evidence?"):
+            upgrade()
+            print("Upgrade complete. All services are healthy.")
+        return
+    args = compose(refresh=cmd in ("install", "configure"))
     if cmd == "doctor":
         diagnose(args)
         return
     if cmd in ("status", "stop"):
         return docker(*args, "ps" if cmd == "status" else "stop")
-    if cmd == "upgrade" and not yes(
-        "Recreate services from this release after backing up evidence?"
-    ):
-        return
-    if cmd in ("install", "upgrade"):
-        if Path("image.tar").is_file():
-            docker("load", "-i", "image.tar")
-        else:
-            docker("build", "-t", IMAGE, ".")
+    if cmd == "install":
+        load_image()
     start(args, cmd == "configure")
     print("Healthy. Open http://127.0.0.1:8080/  |  Private MCP http://127.0.0.1:8081/mcp")
     if json.loads(marker.read_text())["receiver"] != "none":

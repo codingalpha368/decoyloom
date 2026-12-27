@@ -10,6 +10,11 @@ reviewed checkout or a verified release archive in a private directory.
 ./install.sh
 ```
 
+From a checkout with uv, `uv run --frozen decoyloom install` invokes the same
+wizard. Replace `install` with `status`, `doctor`, `configure`, `upgrade`,
+`start`, `stop`, `forward`, `chatgpt-status` or `chatgpt-logout`.
+The [workstation](WORKSTATION.md) is a separate installation mode.
+
 Press Enter to accept each default and type **y** at the final confirmation.
 The default workspace is North Quay. Both the investigator and planner run
 local rules. Cloud models and external forwarding are optional. Startup waits
@@ -83,13 +88,33 @@ only in a trusted management client. Never send it to the decoy.
 | `./install.sh start` | Start using the installed image. |
 | `./install.sh upgrade` | Build or load the release in this directory and wait for health. |
 
-Stop forwarding and services before backing up the entire installation
-directory to encrypted storage. Keep it private. Update the checkout to a
-reviewed commit or copy the complete new bundle over the old release files,
-preserving installation/. Never mix bundle image.tar with a source checkout.
-Run upgrade. There is no automatic rollback. To restore, use the matching
-release and your full backup. Disabled receiver and advisor files can remain
-on disk. Revoke retired keys with the provider.
+### Backup and upgrade
+
+Stop forwarding and services before backing up. Write to private encrypted
+storage outside the checkout. Exclude the owner OAuth directory from every
+transferable backup. For example, with an encrypted volume already mounted
+and a new destination file, run
+
+```sh
+umask 077
+./install.sh stop
+tar --exclude='installation/secrets/chatgpt' -czf /mnt/encrypted/decoyloom-backup.tar.gz installation
+```
+
+The archive still contains service keys and evidence. Keep it private.
+Restore into an empty directory with the matching release and reauthorize
+ChatGPT on the destination. Never reuse another installation's grant.
+
+Update to a reviewed commit or copy the complete new bundle over the old
+release files, preserving `installation/`. Never mix a bundle image with a
+source checkout. Run `./install.sh upgrade`. The wizard retains the previous
+Docker image and service definitions during activation. On a build or health
+failure it attempts to restore them and restart a previously running stack.
+A stopped stack remains stopped after failure. Successful upgrades start the
+services. Recovery does not undo database writes, external deliveries or
+schema migrations. Power loss or failed recovery may require restoring the
+matching release and encrypted backup. Keep old receiver and advisor files
+private and revoke retired credentials.
 
 ## Create offline media
 

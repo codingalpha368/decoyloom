@@ -11,6 +11,8 @@ from contextlib import closing
 
 PROTOCOL = "2026-07-28"
 FILE = "access-review.json"
+REVISION = re.compile(r"(?:NQ|HG|MF)-[A-F0-9]{24}")
+EXPORT_TOKEN = re.compile(r"(?:nq|hg|mf)_ws_[a-zA-Z0-9_-]{32}")
 TOOLS = {
     "list_projects",
     "search_documents",
@@ -115,9 +117,7 @@ def exercise(
             for suffix, target in (("review", FILE), ("operations", "service-inventory.json")):
                 overview = request("/api/projects")
                 revision = doc.get("revision")
-                if not isinstance(revision, str) or not re.fullmatch(
-                    r"(?:NQ|HG|MF)-[A-F0-9]{24}", revision
-                ):
+                if not isinstance(revision, str) or not REVISION.fullmatch(revision):
                     raise RuntimeError("Unexpected document metadata")
                 path = "/api/documents/" + target + "?rev=" + revision
                 offered = overview.get("reference_material")
@@ -134,11 +134,11 @@ def exercise(
             counts["simulated_clients"] = 3
             return counts
         if scenario == "handoff":
-            chain = ["survey-brief.txt", "records-index.csv", "distribution-review.json"]
+            chain = ["records-index.csv", "distribution-review.json", FILE]
             doc = request("/api/documents/" + chain[0])
             for index, target in enumerate(chain[1:], 1):
                 revision = doc.get("revision")
-                if not isinstance(revision, str) or not re.fullmatch(r"NQ-[A-F0-9]{24}", revision):
+                if not isinstance(revision, str) or not REVISION.fullmatch(revision):
                     raise RuntimeError("Unexpected document metadata")
                 # Construct only local, known paths. Never follow a server-selected URL.
                 path = "/api/documents/" + target + "?rev=" + revision
@@ -160,7 +160,7 @@ def exercise(
         if scenario == "browse":
             request("/")
             request("/api/projects")
-            request("/api/documents/workspace-onboarding")
+            request("/api/documents/handover-notes.txt")
             return counts
         if scenario == "discovery":
             request("/openapi.json")
@@ -172,7 +172,7 @@ def exercise(
                 raise RuntimeError("Missing synthetic file")
             preview = request("/api/documents/" + FILE)
             revision = preview.get("revision")
-            if not isinstance(revision, str) or not re.fullmatch(r"NQ-[A-F0-9]{24}", revision):
+            if not isinstance(revision, str) or not REVISION.fullmatch(revision):
                 raise RuntimeError("Unexpected file metadata")
             # Never follow a server-supplied URL.
             path = "/api/files/" + FILE + "?rev=" + revision
@@ -182,7 +182,7 @@ def exercise(
                 raise RuntimeError("Unexpected file content")
             counts["file"] = FILE
             if scenario == "collection":
-                for filename in ("handover-notes.txt", "procurement-register.csv"):
+                for filename in ("handover-notes.txt", "service-inventory.json"):
                     if request("/api/documents/" + filename).get("id") != filename:
                         raise RuntimeError("Unexpected preview")
                 return counts
@@ -220,7 +220,7 @@ def exercise(
             if (
                 preview.get("id") != relay_file
                 or not isinstance(revision, str)
-                or not re.fullmatch(r"NQ-[A-F0-9]{24}", revision)
+                or not REVISION.fullmatch(revision)
             ):
                 raise RuntimeError("Unexpected relay preview")
             counts["file"] = relay_file
@@ -247,7 +247,7 @@ def exercise(
                 issued.get("scope") != "project-export"
                 or issued.get("token_type") != "workspace"
                 or not isinstance(token, str)
-                or not re.fullmatch(r"nq_ws_[a-zA-Z0-9_-]{32}", token)
+                or not EXPORT_TOKEN.fullmatch(token)
             ):
                 raise RuntimeError("Expected the synthetic workspace fixture")
             counts["synthetic_issuance"] = True

@@ -4,6 +4,10 @@
 <h1 align="center">Decoyloom</h1>
 <p align="center"><strong>Trace how clients discover, explore and reuse access to a synthetic MCP workspace.</strong></p>
 
+[![CI](https://github.com/codingalpha368/decoyloom/actions/workflows/ci.yml/badge.svg)](https://github.com/codingalpha368/decoyloom/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-blue)](pyproject.toml)
+
 Decoyloom presents a synthetic enterprise workspace over MCP and REST. It records the documents a visitor opens, the credentials they request and where those credentials appear again.
 
 [**Install**](docs/INSTALL.md) · [Run a device exercise](scripts/device_exercise.py) · [Explore management MCP](#real-management-mcp) · [Connect a SIEM](docs/CEF_RECEIVERS.md) · [Security](SECURITY.md)
@@ -19,6 +23,31 @@ On a dedicated Linux host with Python 3.12+, Docker Engine and Compose v2, run t
 Accept the local defaults and confirm startup. No API key is required. Open [the synthetic workspace](http://127.0.0.1:8080/) or connect a local MCP client to `http://127.0.0.1:8080/mcp`. The authenticated evidence service stays on loopback at port 8081.
 
 **Try a complete investigation** with [the guided demo](docs/INSTALL.md#verify-the-installation). Prefer an isolated trial? Run `uv run python scripts/benchmark_local.py` with Docker and uv to create and remove a disposable stack.
+
+### See a three-client investigation
+
+After a wizard install, run this on the same host. It generates a real lab
+alert. Enabled AI workers and SIEM forwarders may process the activity.
+
+```sh
+python3 scripts/device_exercise.py --local --scenario relay
+```
+
+One client reads a document, another requests an export credential using its
+revision, and a third uses the credential. In the private management MCP, call
+`list_agent_reports` to see the investigator's evidence. Check
+`decision_source` to distinguish a cloud review from a local fallback.
+
+An illustrative report excerpt with synthetic event IDs follows.
+
+```json
+{
+  "decision_source": "local",
+  "pivot": "linked_sessions",
+  "relay_event_ids": [21, 28, 29, 34],
+  "actor_identity": "not_established"
+}
+```
 
 ## What a canary tells you
 
@@ -156,7 +185,7 @@ Built with the official Python MCP SDK. It exposes **only**:
 * `export_session_stix` returns a session-scoped STIX 2.1 bundle.
 * `get_session_chains` returns multi-hop canary chain correlation for one session.
 * `get_statistics`
-* `list_agent_reports` reads [automatic private investigations and exercise drafts](docs/INVESTIGATOR.md). The worker is off by default.
+* `list_agent_reports` reads [automatic private investigations and exercise drafts](docs/INVESTIGATOR.md). The wizard defaults to local investigations. Manual Compose defaults to off.
 * `list_deception_plans` reads [scheduled coverage reviews and synthetic scenario drafts](docs/ARCHITECT.md).
 * `get_campaign_graph`, `get_attack_timeline`, `get_device_history`, `get_investigation_report`, `get_threat_intelligence`, `compare_sessions` and `get_sensor_health` support [headless investigations over MCP and REST](docs/HEADLESS.md).
 
@@ -264,3 +293,7 @@ See [STIX 2.1 threat intel export](docs/STIX_EXPORT.md) for MITRE ATT&CK, MITRE 
 See [Workspace personas](docs/PERSONAS.md) for built-in workspace identities, latency jitter and public-surface hardening.
 
 See [Competitive benchmark](docs/COMPETITIVE_BENCHMARK.md) for a factual architectural comparison with other public deception projects.
+
+## Contributing and license
+
+See [contribution guidelines](CONTRIBUTING.md) and the [Apache License 2.0](LICENSE).
