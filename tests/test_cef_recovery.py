@@ -10,9 +10,9 @@ import httpx
 import pytest
 from test_local_console import script
 
-from agent_honeypot import collectors
-from agent_honeypot.cef_ledger import CefLedger
-from agent_honeypot.xsiam import DeliveryLedger
+from decoyloom import collectors
+from decoyloom.cef_ledger import CefLedger
+from decoyloom.xsiam import DeliveryLedger
 
 
 @pytest.fixture

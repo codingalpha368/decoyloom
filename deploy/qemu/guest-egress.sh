@@ -2,7 +2,7 @@
 # Apply only this guest's external-interface egress policy; preserve existing chains.
 set -euo pipefail
 iface=${1:-ens2}
-chain=AGENT_HP_EGRESS
+chain=DECOYLOOM_EGRESS
 iptables -w -N "$chain" 2>/dev/null || true
 iptables -w -F "$chain"
 iptables -w -A "$chain" -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN

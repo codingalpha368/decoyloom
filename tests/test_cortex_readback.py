@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from agent_honeypot.cortex_readback import investigate, network_search, search
+from decoyloom.cortex_readback import investigate, network_search, search
 
 ALERT = {
     "id": 7,
@@ -41,7 +41,7 @@ async def test_xql_only(monkeypatch):
     async def immediate(_):
         pass
 
-    monkeypatch.setattr("agent_honeypot.cortex_readback.asyncio.sleep", immediate)
+    monkeypatch.setattr("decoyloom.cortex_readback.asyncio.sleep", immediate)
 
     def cortex(request):
         calls.append(request.url.path)

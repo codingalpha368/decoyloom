@@ -51,7 +51,7 @@ rules.
 
 Each bundle contains:
 
-* `identity` for the North Quay Agent Honeypot producer
+* `identity` for the North Quay Decoyloom producer
 * TLP marking (`amber` by default; `white`, `green` or `red` are accepted)
 * a statement marking that the objects are untrusted network observations
 * `attack-pattern` objects for referenced MITRE ATT&CK, MITRE ATLAS and OWASP IDs

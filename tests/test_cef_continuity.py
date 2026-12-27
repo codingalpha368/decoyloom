@@ -8,9 +8,9 @@ import pytest
 from test_local_console import script
 from test_store_capacity import benchmark
 
-from agent_honeypot.cef_ledger import CefLedger
-from agent_honeypot.config import Settings
-from agent_honeypot.store import Store
+from decoyloom.cef_ledger import CefLedger
+from decoyloom.config import Settings
+from decoyloom.store import Store
 
 
 @pytest.fixture

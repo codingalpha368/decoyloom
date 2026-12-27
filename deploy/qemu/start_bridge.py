@@ -21,7 +21,7 @@ def main():
         proc = Path(f"/proc/{int(pidfile.read_text())}/cmdline")
         if proc.exists():
             data = proc.read_bytes()
-            if b"agent_honeypot.xsiam" not in data or str(state).encode() not in data:
+            if b"decoyloom.xsiam" not in data or str(state).encode() not in data:
                 raise RuntimeError("PID belongs to another process")
             print("XSIAM bridge is already running.")
             return
@@ -29,7 +29,7 @@ def main():
     command = [
         str(project / ".venv/bin/python"),
         "-m",
-        "agent_honeypot.xsiam",
+        "decoyloom.xsiam",
         "--cortex-env-file",
         str(args.cortex_env_file.resolve()),
         "--read-token-file",

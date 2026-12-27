@@ -4,10 +4,10 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot.analysis import prepare_jev_state
-from agent_honeypot.config import Settings
-from agent_honeypot.decoy import FILES
-from agent_honeypot.sensor import create_sensor
+from decoyloom.analysis import prepare_jev_state
+from decoyloom.config import Settings
+from decoyloom.decoy import FILES
+from decoyloom.sensor import create_sensor
 
 
 @pytest.fixture
@@ -124,7 +124,7 @@ def test_mcp_file_preview(sensor):
 
 
 def test_attachment_activity(sensor):
-    from agent_honeypot.behavior import summarize
+    from decoyloom.behavior import summarize
 
     name, other, last = list(FILES)[:3]
     sensor.get("/api/files/" + last)
@@ -161,7 +161,7 @@ def test_attachment_activity(sensor):
 
 
 def test_file_activity_bounded_and_allowlisted():
-    from agent_honeypot.behavior import attachment_activity
+    from decoyloom.behavior import attachment_activity
 
     name = next(iter(FILES))
 
@@ -186,7 +186,7 @@ def test_file_activity_bounded_and_allowlisted():
 
 
 def test_legacy_previews_require_successful_matching_route():
-    from agent_honeypot.behavior import attachment_activity
+    from decoyloom.behavior import attachment_activity
 
     name = "access-review.json"
     rest = {

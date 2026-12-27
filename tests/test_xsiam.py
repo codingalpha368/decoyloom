@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from agent_honeypot.xsiam import DeliveryLedger, forward_once
+from decoyloom.xsiam import DeliveryLedger, forward_once
 
 
 def fixtures():

@@ -220,7 +220,7 @@ adjusting paths. Do not copy untrusted repository settings into that file.
 
 ```toml
 [mcp_servers.sensor_owner]
-command = "/absolute/agent-honeypot/.venv/bin/agent-honeypot"
+command = "/absolute/decoyloom/.venv/bin/decoyloom"
 args = ["mcp"]
 
 [mcp_servers.sensor_owner.env]

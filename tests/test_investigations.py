@@ -5,9 +5,9 @@ from uuid import uuid4
 import pytest
 from mcp import Client
 
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.store import Store
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.store import Store
 
 
 @pytest.fixture

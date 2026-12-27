@@ -23,19 +23,19 @@ def prepare():
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
     home.chmod(0o700)
     image = (
-        "agent-honeypot:"
+        "decoyloom:"
         + subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     )
     subprocess.run(["docker", "build", "-t", image, "."], cwd=root, check=True)
-    subprocess.run([root / ".venv/bin/agent-honeypot", "init"], cwd=home, check=True)
+    subprocess.run([root / ".venv/bin/decoyloom", "init"], cwd=home, check=True)
     with (home / ".env").open("a") as out:
         out.write("RELEASE_IMAGE=" + image + "\n")
     for name in ("compose.yaml", "compose.vlan.yaml"):
         shutil.copyfile(root / name, home / name)
     shutil.copyfile(root / "examples/compose.workstation.yaml", home / "compose.override.yaml")
     config = json.loads((root / "examples/mcp-stdio.json").read_text())
-    server = config["mcpServers"]["agent-honeypot-control"]
-    server["command"] = str(root / ".venv/bin/agent-honeypot")
+    server = config["mcpServers"]["decoyloom-control"]
+    server["command"] = str(root / ".venv/bin/decoyloom")
     server["env"]["READ_TOKEN_FILE"] = str(home / "secrets/read_token")
     (home / "owner-mcp.json").write_text(json.dumps(config, indent=2) + "\n")
 

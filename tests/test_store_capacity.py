@@ -5,8 +5,8 @@ from contextlib import closing
 import pytest
 from test_local_console import script
 
-from agent_honeypot.config import Settings
-from agent_honeypot.store import Store
+from decoyloom.config import Settings
+from decoyloom.store import Store
 
 benchmark = script("benchmark_store")
 

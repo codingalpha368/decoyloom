@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot.config import Settings
-from agent_honeypot.privacy import scrub_for_external
-from agent_honeypot.proxy import _parse_hop, _peer_trusted, parse_networks, resolve_visitor_ip
-from agent_honeypot.sensor import Observe, create_sensor
-from agent_honeypot.sessions import classify_session, timing_features
+from decoyloom.config import Settings
+from decoyloom.privacy import scrub_for_external
+from decoyloom.proxy import _parse_hop, _peer_trusted, parse_networks, resolve_visitor_ip
+from decoyloom.sensor import Observe, create_sensor
+from decoyloom.sessions import classify_session, timing_features
 
 EVAL_FIXTURE = Path(__file__).parent / "fixtures" / "client_eval.json"
 SALT = "local-test-pseudonym-salt"

@@ -8,7 +8,7 @@ host directory is shared into the guest.
 ## Layout and access
 
 Choose a private deployment directory outside the checkout and export it as
-`VM_DIR`. The examples use `$HOME/.local/share/agent-honeypot/sensor-vm`.
+`VM_DIR`. The examples use `$HOME/.local/share/decoyloom/sensor-vm`.
 That directory contains:
 
 * `guest.qcow2`: writable 24 GiB sparse disk; keep its verified base image with it.
@@ -39,16 +39,16 @@ router/AP isolation can still prevent access.
 ## Check the deployment
 
 ```bash
-export VM_DIR="${VM_DIR:-$HOME/.local/share/agent-honeypot/sensor-vm}"
+export VM_DIR="${VM_DIR:-$HOME/.local/share/decoyloom/sensor-vm}"
 "$VM_DIR/ssh.sh" 'cloud-init status'
-"$VM_DIR/ssh.sh" 'cd agent-honeypot && sudo docker compose ps'
-"$VM_DIR/ssh.sh" 'sudo systemctl status agent-honeypot-egress --no-pager'
+"$VM_DIR/ssh.sh" 'cd decoyloom && sudo docker compose ps'
+"$VM_DIR/ssh.sh" 'sudo systemctl status decoyloom-egress --no-pager'
 ```
 
 From the project directory, verify the VM through its local forwarded ports:
 
 ```bash
-export VM_DIR="${VM_DIR:-$HOME/.local/share/agent-honeypot/sensor-vm}"
+export VM_DIR="${VM_DIR:-$HOME/.local/share/decoyloom/sensor-vm}"
 SENSOR_URL=http://127.0.0.1:18080 \
 CONTROL_URL=http://127.0.0.1:18081 \
 READ_TOKEN_FILE="$VM_DIR/private/read_token" \
@@ -64,7 +64,7 @@ event, rather than accepting an alert left over from an earlier run.
 Start the prepared VM from the project directory:
 
 ```bash
-export VM_DIR="${VM_DIR:-$HOME/.local/share/agent-honeypot/sensor-vm}"
+export VM_DIR="${VM_DIR:-$HOME/.local/share/decoyloom/sensor-vm}"
 uv run python deploy/qemu/start.py --vm-dir "$VM_DIR"
 ```
 

@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 root=$PWD
 tmp=$(mktemp -d)
-image=${RELEASE_IMAGE:-agent-honeypot:$(git rev-parse HEAD)}
+image=${RELEASE_IMAGE:-decoyloom:$(git rev-parse HEAD)}
 network="nq-link-$$"
 docker image inspect "$image" >/dev/null
 python3 deploy/split/prepare.py --out "$tmp/lab" --receiver 10.77.0.2 --public-ip 192.0.2.44 --id lab-split --image "$image"

@@ -2,9 +2,9 @@ from urllib.parse import urlencode
 
 from test_local_console import script
 
-from agent_honeypot.config import Settings
-from agent_honeypot.security import redact
-from agent_honeypot.telemetry import capture_headers, redact_query
+from decoyloom.config import Settings
+from decoyloom.security import redact
+from decoyloom.telemetry import capture_headers, redact_query
 
 
 def test_settings_repr_omits_access_material():

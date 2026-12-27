@@ -63,7 +63,7 @@ For manual setup instead of the wizard, use a separate clean checkout. The two s
 
 ```bash
 uv sync --frozen
-uv run agent-honeypot init
+uv run decoyloom init
 docker compose up -d --build --wait
 uv run python scripts/demo.py
 ```

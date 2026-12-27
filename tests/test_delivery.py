@@ -5,10 +5,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot import delivery, outbox
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.outbox import Outbox
+from decoyloom import delivery, outbox
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.outbox import Outbox
 
 
 @pytest.fixture

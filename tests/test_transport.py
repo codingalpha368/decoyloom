@@ -5,8 +5,8 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot import ingress, sensor
-from agent_honeypot.config import Settings
+from decoyloom import ingress, sensor
+from decoyloom.config import Settings
 
 
 @pytest.fixture
@@ -99,7 +99,7 @@ def test_stalled_stream_is_closed(settings, monkeypatch):
 
 
 def test_quiet_polling_needs_repeated_regular_successes():
-    from agent_honeypot.sessions import classify_session
+    from decoyloom.sessions import classify_session
 
     events = [
         {
@@ -139,7 +139,7 @@ def test_public_metadata_and_untrusted_tls_headers(settings):
 def test_jev_requirements(settings):
     from dataclasses import replace
 
-    from agent_honeypot.analysis import prepare_jev_state
+    from decoyloom.analysis import prepare_jev_state
 
     assert not settings.jev_enabled
     for changes in (

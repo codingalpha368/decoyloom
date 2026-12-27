@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
+from decoyloom.config import Settings
+from decoyloom.control import create_control
 
 
 @pytest.fixture
@@ -61,7 +61,7 @@ def test_private_metrics_access_and_minimization(settings):
             }
 
         empty = scrape()
-        assert empty["agent_honeypot_sensors"] == 0
+        assert empty["decoyloom_sensors"] == 0
         with app.state.store.db:
             app.state.store.add_event(
                 {
@@ -88,13 +88,13 @@ def test_private_metrics_access_and_minimization(settings):
             ).is_success
         now = scrape()
         assert now.keys() == empty.keys()
-        assert now["agent_honeypot_sensors_current"] == now["agent_honeypot_sensors_degraded"] == 1
-        assert now["agent_honeypot_sensors_backlog"] == 1
-        assert now["agent_honeypot_max_pending_events"] == 10000
-        assert now["agent_honeypot_reported_pending_events"] == 10100
-        assert now["agent_honeypot_reported_quarantined_events"] == 3
-        assert now["agent_honeypot_reported_overflow_events"] == 6
-        assert now["agent_honeypot_retained_alerts"] == 1
+        assert now["decoyloom_sensors_current"] == now["decoyloom_sensors_degraded"] == 1
+        assert now["decoyloom_sensors_backlog"] == 1
+        assert now["decoyloom_max_pending_events"] == 10000
+        assert now["decoyloom_reported_pending_events"] == 10100
+        assert now["decoyloom_reported_quarantined_events"] == 3
+        assert now["decoyloom_reported_overflow_events"] == 6
+        assert now["decoyloom_retained_alerts"] == 1
         with app.state.store.db as db:
             db.execute(
                 "UPDATE sensor_delivery SET received_at=?",
@@ -102,6 +102,6 @@ def test_private_metrics_access_and_minimization(settings):
             )
             db.execute("DELETE FROM events")
         after = scrape()
-        assert after["agent_honeypot_sensors_stale"] == 3
-        assert after["agent_honeypot_events_highest_deleted_id"] == 1
-        assert after["agent_honeypot_retained_alerts"] == 0
+        assert after["decoyloom_sensors_stale"] == 3
+        assert after["decoyloom_events_highest_deleted_id"] == 1
+        assert after["decoyloom_retained_alerts"] == 0

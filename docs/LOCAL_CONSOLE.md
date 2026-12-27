@@ -255,7 +255,7 @@ From the local project directory with its existing secrets, set these values
 for the approved environment. Replace the illustrative network values.
 
 ```bash
-export LAN_IMAGE=agent-honeypot:private-ingress
+export LAN_IMAGE=decoyloom:private-ingress
 export LAN_ADDRESS=192.168.50.20
 export LAN_CLIENTS=192.168.50.0/24
 export TRAP_NETWORK=north-quay-local_trap

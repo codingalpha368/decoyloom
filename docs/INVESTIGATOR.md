@@ -135,8 +135,8 @@ checkout this is the current directory. For the private workstation use
 
 ```sh
 state="$PWD"
-uv run --frozen python -m agent_honeypot.chatgpt login "$state/secrets/chatgpt"
-uv run --frozen python -m agent_honeypot.chatgpt status "$state/secrets/chatgpt"
+uv run --frozen python -m decoyloom.chatgpt login "$state/secrets/chatgpt"
+uv run --frozen python -m decoyloom.chatgpt status "$state/secrets/chatgpt"
 ```
 
 Login alone does not change a running local worker. Set
@@ -150,5 +150,5 @@ Recreate control only. To disconnect, run the following and restore local
 mode before dropping the overlay.
 
 ```sh
-uv run --frozen python -m agent_honeypot.chatgpt logout "$state/secrets/chatgpt"
+uv run --frozen python -m decoyloom.chatgpt logout "$state/secrets/chatgpt"
 ```

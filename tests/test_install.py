@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from test_local_console import script
 
-from agent_honeypot import collectors
+from decoyloom import collectors
 
 wizard = script("install")
 

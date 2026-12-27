@@ -23,7 +23,7 @@ from .ttp import TTP_FLAGS
 # therefore produce the same STIX identifiers.
 NAMESPACE = uuid.UUID("6f1c2a90-4b8e-5d31-9c47-0a8e2f6b1d55")
 
-PRODUCER_NAME = "North Quay Agent Honeypot"
+PRODUCER_NAME = "North Quay Decoyloom"
 UNTRUSTED_WARNING = (
     "Untrusted captured network observations from a deception sensor. "
     "Do not treat indicators as confirmed malicious infrastructure, and do not "
@@ -815,7 +815,7 @@ def _producer_identity():
         "modified": PRODUCER_CREATED,
         "name": PRODUCER_NAME,
         "description": (
-            "Producer identity for the North Quay Agent Honeypot sensor and control plane. "
+            "Producer identity for the North Quay Decoyloom sensor and control plane. "
             + UNTRUSTED_WARNING
         ),
         "identity_class": "system",
@@ -1300,7 +1300,7 @@ def export_window_bundle(store, minutes=60, limit=DEFAULT_LIMIT, min_severity=No
         canaries=window["canaries"],
         first_seen=first_seen,
         last_seen=last_seen,
-        title="North Quay Agent Honeypot intelligence window",
+        title="North Quay Decoyloom intelligence window",
         description=description,
         truncated=window["alerts_truncated"]
         or window["sessions_truncated"]
@@ -1364,7 +1364,7 @@ def export_session_bundle(store, session_id, tlp="amber"):
         canaries=collected["canaries"],
         first_seen=collected["first_seen"],
         last_seen=collected["last_seen"],
-        title=f"North Quay Agent Honeypot session {session_id}",
+        title=f"North Quay Decoyloom session {session_id}",
         description=description,
         session=session,
         stages=mapping["stages"],

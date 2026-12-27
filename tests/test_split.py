@@ -26,7 +26,7 @@ def prepare(path, receiver):
             "--id",
             "sensor-test",
             "--image",
-            "agent-honeypot:" + "b" * 40,
+            "decoyloom:" + "b" * 40,
         ],
         capture_output=True,
         check=False,

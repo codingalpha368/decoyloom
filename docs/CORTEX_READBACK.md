@@ -14,7 +14,7 @@ Preview from the trusted workstation with the alert ID and destination IPv4
 address as seen by the visitor. The example uses a documentation address.
 
 ```bash
-uv run python -m agent_honeypot.cortex_readback --alert 7 --destination 192.0.2.1 --port 8080
+uv run python -m decoyloom.cortex_readback --alert 7 --destination 192.0.2.1 --port 8080
 ```
 
 Preview reads only local control. For a live lookup, create

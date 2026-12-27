@@ -1,29 +1,29 @@
 groups:
-  - name: agent-honeypot
+  - name: decoyloom
     rules:
       - alert: HoneypotControlUnavailable
-        expr: up{job="agent-honeypot"} == 0
+        expr: up{job="decoyloom"} == 0
         for: 2m
         labels:
           severity: critical
         annotations:
           summary: Check control reachability and the dedicated scrape credential.
       - alert: HoneypotSensorSilent
-        expr: agent_honeypot_sensors{job="agent-honeypot"} == 0 or agent_honeypot_sensors_stale{job="agent-honeypot"} > 0
+        expr: decoyloom_sensors{job="decoyloom"} == 0 or decoyloom_sensors_stale{job="decoyloom"} > 0
         for: 1m
         labels:
           severity: critical
         annotations:
           summary: Check sensor heartbeats and the private ingestion path.
       - alert: HoneypotDeliveryPressure
-        expr: agent_honeypot_max_pending_events{job="agent-honeypot"} / agent_honeypot_queue_limit >= 0.8 or agent_honeypot_sensors_degraded{job="agent-honeypot"} > 0
+        expr: decoyloom_max_pending_events{job="decoyloom"} / decoyloom_queue_limit >= 0.8 or decoyloom_sensors_degraded{job="decoyloom"} > 0
         for: 1m
         labels:
           severity: warning
         annotations:
           summary: Check the sensor outbox before it fills.
       - alert: HoneypotQuarantine
-        expr: agent_honeypot_reported_quarantined_events{job="agent-honeypot"} > 0
+        expr: decoyloom_reported_quarantined_events{job="decoyloom"} > 0
         labels:
           severity: warning
         annotations:

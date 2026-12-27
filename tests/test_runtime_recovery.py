@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from agent_honeypot import recovery
+from decoyloom import recovery
 
 
 def test_delay_is_bounded():

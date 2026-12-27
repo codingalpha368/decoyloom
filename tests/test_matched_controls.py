@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from agent_honeypot.sessions import classify_session
+from decoyloom.sessions import classify_session
 
 spec = importlib.util.spec_from_file_location(
     "paired_lab", Path(__file__).resolve().parents[1] / "scripts/paired_lab.py"

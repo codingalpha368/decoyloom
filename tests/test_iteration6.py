@@ -5,11 +5,11 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot.config import Settings
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.sessions import classify_session
-from agent_honeypot.store import Store
-from agent_honeypot.telemetry import mcp_client_name, mcp_initialize
+from decoyloom.config import Settings
+from decoyloom.sensor import create_sensor
+from decoyloom.sessions import classify_session
+from decoyloom.store import Store
+from decoyloom.telemetry import mcp_client_name, mcp_initialize
 
 
 @pytest.fixture

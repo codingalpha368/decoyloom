@@ -2,8 +2,8 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_honeypot.config import Settings
-from agent_honeypot.ingress import create_ingress
+from decoyloom.config import Settings
+from decoyloom.ingress import create_ingress
 
 
 def make(**options):

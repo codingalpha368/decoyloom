@@ -7,11 +7,11 @@ from mcp import Client
 from test_evidence_links import pair
 from test_priority_c import pending
 
-from agent_honeypot.config import Settings
-from agent_honeypot.control import create_control
-from agent_honeypot.personas import PERSONAS, activate_persona, active_persona
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.store import Store
+from decoyloom.config import Settings
+from decoyloom.control import create_control
+from decoyloom.personas import PERSONAS, activate_persona, active_persona
+from decoyloom.sensor import create_sensor
+from decoyloom.store import Store
 
 
 @pytest.fixture
@@ -264,7 +264,7 @@ async def test_idle_campaign_advisory(settings, unavailable):
     import json
     from dataclasses import replace
 
-    from agent_honeypot.analysis import Analyzer, idle_relay
+    from decoyloom.analysis import Analyzer, idle_relay
 
     settings = replace(settings, jev_hourly_budget=1, pseudonym_salt="s" * 48)
     sensor = create_sensor(settings)
@@ -329,7 +329,7 @@ def test_existing_focus_survives_upgrade(settings):
     import sqlite3
     import time
 
-    from agent_honeypot.outbox import Outbox
+    from decoyloom.outbox import Outbox
 
     with closing(sqlite3.connect(settings.spool_path)) as db, db:
         db.execute(

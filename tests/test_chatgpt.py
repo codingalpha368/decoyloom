@@ -12,9 +12,9 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from test_local_console import script
 
-from agent_honeypot import advisors
-from agent_honeypot import chatgpt as oauth
-from agent_honeypot.config import Settings
+from decoyloom import advisors
+from decoyloom import chatgpt as oauth
+from decoyloom.config import Settings
 
 ISSUED = "oaiapp_fixture"
 PLAN = Settings(agent_provider="chatgpt", agent_model="fixture", architect_mode="advisor")
@@ -257,9 +257,9 @@ async def test_two_workers_and_signed_out_fallback(session):
 
     from test_agents import trigger
 
-    from agent_honeypot.agents import Orchestrator
-    from agent_honeypot.architect import Architect
-    from agent_honeypot.store import Store
+    from decoyloom.agents import Orchestrator
+    from decoyloom.architect import Architect
+    from decoyloom.store import Store
 
     calls = []
 

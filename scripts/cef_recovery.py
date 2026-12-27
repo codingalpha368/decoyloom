@@ -7,8 +7,8 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from agent_honeypot.cef_ledger import CefLedger
-from agent_honeypot.collectors import NAME
+from decoyloom.cef_ledger import CefLedger
+from decoyloom.collectors import NAME
 
 
 def main():

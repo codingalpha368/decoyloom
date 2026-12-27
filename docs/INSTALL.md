@@ -99,9 +99,9 @@ files from Git HEAD and a Docker image under dist/. Transfer the archive
 and verify its digest against a trusted copy from the builder.
 
 ```sh
-sha256sum -c agent-honeypot-*.tar.gz.sha256
-tar -xzf agent-honeypot-*.tar.gz
-cd agent-honeypot
+sha256sum -c decoyloom-*.tar.gz.sha256
+tar -xzf decoyloom-*.tar.gz
+cd decoyloom
 ./install.sh
 ```
 
@@ -135,7 +135,7 @@ For process exit codes and retry timing, inspect only the recovery records
 from the installation directory's parent on the private host.
 
 ```sh
-docker compose -p agent-honeypot-local -f installation/compose.yaml logs --no-log-prefix --tail 200 | grep '^recovery '
+docker compose -p decoyloom-local -f installation/compose.yaml logs --no-log-prefix --tail 200 | grep '^recovery '
 ```
 
 A negative exit code indicates a signal. For repeated exits check memory

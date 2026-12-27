@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from agent_honeypot.sessions import classify_session
+from decoyloom.sessions import classify_session
 
 FIXTURE = Path(__file__).parent / "fixtures" / "lab_replays.json"
 

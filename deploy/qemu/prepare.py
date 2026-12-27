@@ -40,7 +40,7 @@ def main():
                 "-N",
                 "",
                 "-C",
-                "agent-honeypot-vm",
+                "decoyloom-vm",
                 "-f",
                 str(key),
             ],
@@ -48,7 +48,7 @@ def main():
         )
     public_key = key.with_suffix(".pub").read_text().strip()
     user_data = f"""#cloud-config
-hostname: agent-honeypot
+hostname: decoyloom
 manage_etc_hosts: true
 ssh_pwauth: false
 disable_root: true
@@ -73,7 +73,7 @@ runcmd:
 """
     (private / "user-data").write_text(user_data)
     (private / "meta-data").write_text(
-        "instance-id: agent-honeypot-v1\nlocal-hostname: agent-honeypot\n"
+        "instance-id: decoyloom-v1\nlocal-hostname: decoyloom\n"
     )
     iso = pycdlib.PyCdlib()
     iso.new(interchange_level=3, joliet=3, rock_ridge="1.09", vol_ident="cidata")

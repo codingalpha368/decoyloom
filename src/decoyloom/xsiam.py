@@ -156,7 +156,7 @@ def make_alert(alert, evidence, candidates, deployment_id, sensor_ip, lab_source
         "issue_domain": "SECURITY",
         "category": "THREAT_INTELLIGENCE",
         "severity": alert["severity"].upper(),
-        "tags": "agent-honeypot,canary-reuse" + (",authorized-lab" if simulation else ""),
+        "tags": "decoyloom,canary-reuse" + (",authorized-lab" if simulation else ""),
         "type": "Honeypot Detection",
         "is_excluded": False,
         "is_starred": False,

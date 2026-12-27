@@ -2,7 +2,7 @@
 
 import pytest
 
-from agent_honeypot.sessions import classify_session
+from decoyloom.sessions import classify_session
 
 
 def request(key, rpc="", **data):

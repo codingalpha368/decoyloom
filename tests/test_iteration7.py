@@ -7,11 +7,11 @@ from fastapi.testclient import TestClient
 from mcp import Client
 from mcp.types import Implementation
 
-from agent_honeypot.config import Settings
-from agent_honeypot.sensor import create_sensor
-from agent_honeypot.sessions import classify_session, mcp_session_features, timing_features
-from agent_honeypot.store import Store
-from agent_honeypot.telemetry import client_fingerprint
+from decoyloom.config import Settings
+from decoyloom.sensor import create_sensor
+from decoyloom.sessions import classify_session, mcp_session_features, timing_features
+from decoyloom.store import Store
+from decoyloom.telemetry import client_fingerprint
 
 
 @pytest.fixture

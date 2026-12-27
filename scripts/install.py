@@ -20,8 +20,8 @@ from urllib.parse import urlsplit
 ROOT = Path("installation")
 INTERNAL = ("ingest_token", "read_token", "admin_token", "ingress_token", "pseudonym_salt")
 PERSONAS = ("north-quay", "helios-grid", "marlow-freight")
-PROJECT = "agent-honeypot-local"
-IMAGE = "agent-honeypot:private-install"
+PROJECT = "decoyloom-local"
+IMAGE = "decoyloom:private-install"
 XSIAM = r"https://api-[a-z0-9-]+\.xdr\.[a-z0-9.-]+\.paloaltonetworks\.com/logs/v1/event"
 
 
@@ -201,7 +201,7 @@ def docker(*args, capture=False):
 
 
 def compose():
-    base = Path("compose.yaml").read_text().replace("agent-honeypot:0.1.0", IMAGE)
+    base = Path("compose.yaml").read_text().replace("decoyloom:0.1.0", IMAGE)
     write(ROOT / "compose.yaml", base)
     args = [
         "compose",
@@ -334,7 +334,7 @@ def chatgpt(command, folder):
     if not shutil.which("uv"):
         raise SetupError("Install uv for ChatGPT sign-in.")
     completed = subprocess.run(
-        ["uv", "run", "--frozen", "python", "-m", "agent_honeypot.chatgpt", command, str(folder)],
+        ["uv", "run", "--frozen", "python", "-m", "decoyloom.chatgpt", command, str(folder)],
         check=False,
     )
     if completed.returncode:

@@ -72,7 +72,7 @@ def main():
     command = [
         "qemu-system-x86_64",
         "-name",
-        "agent-honeypot",
+        "decoyloom",
         "-enable-kvm",
         "-cpu",
         "host",
@@ -127,7 +127,7 @@ def main():
         proxy.terminate()
         raise
     print(
-        "Started agent-honeypot VM. SSH is available on localhost port " + str(config["ssh_port"])
+        "Started decoyloom VM. SSH is available on localhost port " + str(config["ssh_port"])
     )
 
 
