@@ -17,7 +17,11 @@ async def test_worker_recovers_and_honors_shutdown(monkeypatch, capsys):
         side_effect=[RuntimeError("visitor credentials"), None, asyncio.CancelledError()]
     )
     with pytest.raises(asyncio.CancelledError):
-        await recovery.keep_running("delivery", worker)
+        retries = []
+        await recovery.keep_running("delivery", worker, retries=retries)
+    assert len(retries) == 2
+    assert "visitor" not in str(retries)
+    assert retries[0]["event"] == "worker_retry"
     assert worker.await_count == 3
     logs = capsys.readouterr().err
     assert "visitor" not in logs and "RuntimeError" in logs and "unexpected_return" in logs

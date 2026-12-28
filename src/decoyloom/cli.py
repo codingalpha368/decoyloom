@@ -17,6 +17,7 @@ def main():
         "upgrade",
         "status",
         "doctor",
+        "repair",
         "start",
         "stop",
         "forward",

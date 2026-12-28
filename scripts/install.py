@@ -8,12 +8,14 @@ import re
 import secrets
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
 import tomllib
 import warnings
+from contextlib import closing, redirect_stdout
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -197,6 +199,8 @@ def docker(*args, capture=False):
         check=True,
         text=True,
         stdout=subprocess.PIPE if capture else None,
+        stderr=subprocess.PIPE if capture else None,
+        timeout=10 if capture else None,
     ).stdout
 
 
@@ -233,38 +237,206 @@ def compose(refresh=True):
     return args
 
 
-def diagnose(args):
-    """Report only fixed status fields. Never include Docker logs or environment."""
-    if shutil.disk_usage(ROOT).free < 256 * 1024**2:
-        print("Low disk space. Add capacity before restarting. Preserve the evidence directory.")
-        return False
+def credential_problem():
+    folder = ROOT / "secrets"
+    if folder.is_symlink() or not folder.is_dir():
+        return "Internal credential directory missing or unsafe."
+    seen = set()
     for name in INTERNAL:
-        path = ROOT / "secrets" / name
-        if not path.is_file() or not path.stat().st_size or path.stat().st_mode & 0o077:
-            print(f"Check private credential {name}. Restore missing files from backup.")
-            return False
+        path = folder / name
+        if path.is_symlink() or not path.is_file():
+            return f"Missing or linked credential {name}. Restore from private backup."
+        info = path.stat()
+        if info.st_uid != os.getuid() or info.st_nlink != 1 or info.st_mode & 0o077:
+            return f"Unsafe credential {name}. Check ownership, links and mode 0600."
+        if not 32 <= info.st_size <= 4096:
+            return f"Invalid credential length for {name}."
+        token = path.read_bytes().strip()
+        if len(token) < 32 or token in seen:
+            return f"Invalid or duplicate credential {name}."
+        seen.add(token)
+    return None
+
+
+def preflight():
+    if shutil.disk_usage(ROOT).free < 256 * 1024**2:
+        return "Low disk space. Add capacity before restarting. Preserve evidence."
+    return credential_problem()
+
+
+def baseline():
+    return ROOT / ".last-good.env"
+
+
+def private_file(path):
+    if path.is_symlink() or not path.is_file():
+        return False
+    info = path.stat()
+    return info.st_uid == os.getuid() and info.st_nlink == 1 and not info.st_mode & 0o077
+
+
+def check_drift():
+    saved = baseline()
+    if saved.is_symlink() or (saved.exists() and not private_file(saved)):
+        raise SetupError("Unsafe settings snapshot. Check owner and permissions.")
+    env = ROOT / ".env"
+    if not private_file(env):
+        raise SetupError("Missing or unsafe .env. Restore it from a private backup or use repair.")
+    if not saved.exists() and expected_sensor() != "sensor-1":
+        raise SetupError(
+            "Unrecognized sensor identity. Restore the original wizard .env before startup."
+        )
+    if saved.exists() and env.read_bytes() != saved.read_bytes():
+        raise SetupError(
+            "Configuration drift. Use repair to restore before making changes with configure."
+        )
+
+
+def remember():
+    write(baseline(), (ROOT / ".env").read_text())
+
+
+def probe(args, role):
+    # Runs inside the service namespace, including on earlier wizard images.
+    # No proxies, redirects, host ports or application credentials.
+    port = 8081 if role == "control" else 8080
+    code = (
+        "import http.client,sys;"
+        f"c=http.client.HTTPConnection('127.0.0.1',{port},timeout=2);"
+        "c.request('GET','/healthz');sys.exit(0 if c.getresponse().status==200 else 1)"
+    )
+    try:
+        docker(*args, "exec", "-T", role, "/app/.venv/bin/python", "-I", "-c", code, capture=True)
+        return True
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return False
+
+
+def database_checks(*, activating=False):
+    problems = []
+    for role, name in (("sensor", "spool.db"), ("control", "events.db")):
+        path = ROOT / "data" / role / name
+        try:
+            if path.is_symlink() or not path.is_file():
+                raise OSError
+            # Open existing files only. Test the write lock without changing evidence.
+            with closing(
+                sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True, timeout=1)
+            ) as db:
+                db.execute("BEGIN IMMEDIATE")
+                db.rollback()
+                if role == "sensor":
+                    pending = db.execute("SELECT count(*) FROM pending").fetchone()[0]
+                    dead = db.execute("SELECT count(*) FROM dead").fetchone()[0]
+                    overflow = db.execute(
+                        "SELECT value FROM counters WHERE name='overflow'"
+                    ).fetchone()
+                    if pending and not activating:
+                        problems.append("Sensor delivery backlog.")
+                    if not activating and (dead or not overflow or overflow[0]):
+                        problems.append("Sensor quarantine or overflow history. Review evidence.")
+                else:
+                    fresh = db.execute(
+                        "SELECT 1 FROM sensor_delivery WHERE sensor_id=? AND failed=0 "
+                        "AND (julianday('now')-julianday(received_at))*86400 BETWEEN -1 AND 45",
+                        (expected_sensor(),),
+                    ).fetchone()
+                    if not fresh:
+                        problems.append("Expected sensor heartbeat missing, stale or degraded.")
+                    if (
+                        not activating
+                        and "INVESTIGATOR_PROVIDER=off"
+                        not in (ROOT / ".env").read_text().splitlines()
+                    ):
+                        stuck = db.execute(
+                            "SELECT 1 FROM agent_jobs WHERE report IS NULL AND "
+                            "julianday(queued)<julianday('now','-5 minutes') LIMIT 1"
+                        ).fetchone()
+                        if stuck:
+                            problems.append("Investigator jobs pending over five minutes.")
+        except (sqlite3.Error, OSError):
+            problems.append(f"{role} database missing, unavailable or write locked.")
+    return problems
+
+
+def expected_sensor():
+    return next(
+        (
+            line.partition("=")[2]
+            for line in (ROOT / ".env").read_text().splitlines()
+            if line.startswith("SENSOR_ID=")
+        ),
+        "sensor-1",
+    )
+
+
+def service_states(args):
     rows = docker(*args, "ps", "--all", "--format", "json", capture=True)
     records = (
         json.loads(rows)
         if rows.lstrip().startswith("[")
         else [json.loads(line) for line in rows.splitlines() if line.strip()]
     )
-    services = {row["Service"]: row for row in records}
+    return {row["Service"]: row for row in records}
+
+
+def diagnose(args, *, strict=False, activating=False):
+    """Report fixed fields only. Startup retry and doctor success are distinct."""
+    issue = preflight()
+    if issue:
+        print(issue)
+        return False
+    services = service_states(args)
     retry = False
+    healthy = True
     for role in ("control", "sensor", "ingress"):
         row = services.get(role, {})
         state = row.get("State")
         health = row.get("Health")
         if state == "running" and health == "healthy":
-            print(role, "healthy")
-        elif state == "restarting" or (state == "running" and health in ("starting", "unhealthy")):
+            if strict and not probe(args, role):
+                print(role, "loopback HTTP probe failed.")
+                healthy = False
+            else:
+                print(role, "healthy")
+            continue
+        healthy = False
+        if state == "restarting" or (state == "running" and health in ("starting", "unhealthy")):
             print(role, "recovering or unhealthy. Check memory limits and service configuration.")
             retry = True
         elif state == "exited":
             print(role, "stopped. Check exit status with ./install.sh status.")
         else:
             print(role, "not running. Check dependencies, local ports and installed image.")
-    return retry
+    if not strict:
+        return retry
+    if not healthy:
+        return False
+    actual = docker(*args, "exec", "-T", "sensor", "printenv", "SENSOR_ID", capture=True)
+    if actual.strip() != expected_sensor():
+        print("Running sensor identity differs from expected configuration.")
+        return False
+    problems = database_checks(activating=activating)
+    for problem in problems:
+        print(problem)
+    return not problems
+
+
+def repair():
+    issue = preflight()
+    if issue:
+        raise SetupError(issue)
+    saved = baseline()
+    if not private_file(saved):
+        raise SetupError("No safe last-good settings. Use configure or restore a private backup.")
+    if not yes("Restore saved settings and restart all three services, including stopped ones?"):
+        return
+    write(ROOT / ".env", saved.read_text())
+    args = compose(refresh=False)
+    start(args, True)
+    if not diagnose(args, strict=True, activating=True):
+        raise SetupError("Repair incomplete. Check doctor before resuming.")
+    print("Saved settings restored. Health checks passed.")
 
 
 def start(args, recreate):
@@ -389,7 +561,10 @@ def upgrade():
         args = compose()
         activating = True
         start(args, False)
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError, KeyboardInterrupt):
+        if not diagnose(args, strict=True, activating=True):
+            raise SetupError("Post-upgrade checks failed.")
+        remember()
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError, KeyboardInterrupt):
         print("Upgrade failed. Restoring the previous image and service definitions.")
         try:
             for path, content in previous.items():
@@ -403,7 +578,7 @@ def upgrade():
                     start(old_args, True)
                 else:
                     docker(*old_args, "stop")
-        except (OSError, ValueError, KeyError, subprocess.CalledProcessError, KeyboardInterrupt):
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError, KeyboardInterrupt):
             raise SetupError(
                 f"Recovery incomplete. Preserve {backup} and use your backup."
             ) from None
@@ -411,6 +586,46 @@ def upgrade():
             "Previous release restored. Check the upgrade error before retrying."
         ) from None
     docker("image", "rm", backup)
+
+
+def reconfigure(env, files, options):
+    """Keep operator files private and restore them if activation fails."""
+    old_args = compose(refresh=False)
+    running = docker(*old_args, "ps", "--status", "running", "--services", capture=True)
+    services = set(running.split())
+    if services and services != {"sensor", "control", "ingress"}:
+        raise SetupError("Repair or stop the partial stack before reconfiguring.")
+    paths = [
+        ROOT / file
+        for file in (".env", "settings.json", "compose.yaml", "advisor.yaml", "chatgpt.yaml")
+    ]
+    paths.extend(ROOT / "secrets" / name for name in files)
+    previous = {p: p.read_text() if p.exists() else None for p in paths}
+    activating = False
+    try:
+        configure(env, files, options)
+        args = compose()
+        activating = True
+        start(args, True)
+        if not diagnose(args, strict=True, activating=True):
+            raise SetupError("Post-configuration checks failed.")
+        remember()
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError, KeyboardInterrupt):
+        print("Configuration failed. Restoring previous settings.")
+        try:
+            for path, content in previous.items():
+                if content is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    write(path, content)
+            if activating:
+                if services:
+                    start(old_args, True)
+                else:
+                    docker(*old_args, "stop")
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError, KeyboardInterrupt):
+            raise SetupError("Recovery incomplete. Restore from your private backup.") from None
+        raise SetupError("Previous settings restored. Check doctor before retrying.") from None
 
 
 def main():
@@ -427,12 +642,38 @@ def main():
             "stop",
             "status",
             "doctor",
+            "repair",
             "forward",
             "chatgpt-status",
             "chatgpt-logout",
         ),
     )
-    cmd = parser.parse_args().command
+    parser.add_argument(
+        "--cef", action="store_true", help="Print one local CEF health result with doctor."
+    )
+    parser.add_argument("--sensor-id", help="Explicit sensor identity for install or configure.")
+    args = parser.parse_args()
+    if args.sensor_id is not None and (
+        args.command not in ("install", "configure")
+        or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}", args.sensor_id)
+    ):
+        parser.error("Use --sensor-id with install or configure and a valid identifier.")
+    if args.cef and args.command != "doctor":
+        parser.error("--cef requires doctor")
+    if args.cef:
+        success = False
+        try:
+            with redirect_stdout(sys.stderr):
+                dispatch(args.command)
+            success = True
+        finally:
+            code, severity = ("healthy", 1) if success else ("health_check_failed", 8)
+            print(f"CEF:0|Decoyloom|Host|1|system.{code}|{code}|{severity}|")
+        return
+    dispatch(args.command, args.sensor_id)
+
+
+def dispatch(cmd, sensor_id=None):
     os.umask(0o077)
     if os.getuid() == 0 or os.getgid() == 0:
         raise SetupError("Use a non-root account with Docker access.")
@@ -450,7 +691,7 @@ def main():
         return chatgpt(cmd.split("-")[1], ROOT / "secrets/chatgpt")
     if cmd == "forward":
         return forward(json.loads(marker.read_text()))
-    docker("compose", "version")
+    docker("compose", "version", capture=True)
     if (
         not docker("context", "inspect", "--format", "{{.Endpoints.docker.Host}}", capture=True)
         .strip()
@@ -458,6 +699,14 @@ def main():
     ):
         raise SetupError("Use a local Docker Engine.")
     docker("info", capture=True)
+    if cmd == "repair":
+        return repair()
+    if cmd in ("doctor", "start", "upgrade", "configure"):
+        check_drift()
+    if cmd in ("start", "upgrade", "configure"):
+        issue = preflight()
+        if issue:
+            raise SetupError(issue)
     if cmd == "install":
         if docker(
             "ps", "-aq", "--filter", f"label=com.docker.compose.project={PROJECT}", capture=True
@@ -474,7 +723,17 @@ def main():
     if cmd in ("install", "configure"):
         if not sys.stdin.isatty():
             raise SetupError("Use a private interactive terminal.")
+        previous_id = expected_sensor() if cmd == "configure" else "sensor-1"
+        if (
+            sensor_id
+            and sensor_id != previous_id
+            and not yes(
+                f"Label future evidence with sensor ID {sensor_id}? Historical IDs stay unchanged."
+            )
+        ):
+            return
         env, files, options = interview()
+        env["SENSOR_ID"] = sensor_id or previous_id
         print("Decoy 127.0.0.1:8080    Private control 127.0.0.1:8081")
         print(
             env["DECOY_ORG_NAME"],
@@ -492,21 +751,29 @@ def main():
             return
         if env["INVESTIGATOR_PROVIDER"] == "chatgpt":
             env["INVESTIGATOR_MODEL"] = sign_in()
+        if cmd == "configure":
+            reconfigure(env, files, options)
+            print("Configuration applied. Health checks passed.")
+            return
         configure(env, files, options)
     if cmd == "upgrade":
         if yes("Recreate services from this release after backing up evidence?"):
             upgrade()
             print("Upgrade complete. All services are healthy.")
         return
-    args = compose(refresh=cmd in ("install", "configure"))
+    args = compose(refresh=cmd == "install")
     if cmd == "doctor":
-        diagnose(args)
+        if not diagnose(args, strict=True):
+            raise SystemExit(1)
         return
     if cmd in ("status", "stop"):
         return docker(*args, "ps" if cmd == "status" else "stop")
     if cmd == "install":
         load_image()
-    start(args, cmd == "configure")
+    start(args, False)
+    if not diagnose(args, strict=True, activating=True):
+        raise SetupError("Startup health checks failed. Run doctor before retrying.")
+    remember()
     print("Healthy. Open http://127.0.0.1:8080/  |  Private MCP http://127.0.0.1:8081/mcp")
     if json.loads(marker.read_text())["receiver"] != "none":
         print("CEF is staged. Run ./install.sh forward separately to confirm delivery.")
@@ -517,7 +784,7 @@ if __name__ == "__main__":
         main()
     except (KeyboardInterrupt, EOFError):
         sys.exit("Cancelled.")
-    except (ValueError, OSError, getpass.GetPassWarning, subprocess.CalledProcessError) as exc:
+    except (ValueError, OSError, getpass.GetPassWarning, subprocess.SubprocessError) as exc:
         sys.exit(
             str(exc)
             if isinstance(exc, SetupError)

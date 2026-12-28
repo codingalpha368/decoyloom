@@ -231,8 +231,155 @@ def test_upgrade_success_keeps_installed_compose_on_status(tmp_path, monkeypatch
             )
 
     monkeypatch.setattr(wizard, "docker", docker)
+    monkeypatch.setattr(wizard, "diagnose", lambda args, strict, **kw: strict)
     wizard.compose(refresh=False)
     assert (wizard.ROOT / "compose.yaml").read_text() == "old"
     wizard.upgrade()
     assert (wizard.ROOT / "compose.yaml").read_text() == "new"
     assert "up" in calls[-2] and calls[-1][:2] == ("image", "rm")
+
+
+def test_doctor_fails_closed_for_stopped_and_hung_services(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    wizard.configure(*interview(monkeypatch, [""] * 6))
+    states = {
+        name: {"State": "running", "Health": "healthy"} for name in ("control", "ingress", "sensor")
+    }
+    monkeypatch.setattr(wizard, "service_states", lambda args: states)
+    monkeypatch.setattr(wizard, "probe", lambda args, role: role != "ingress")
+    assert not wizard.diagnose([], strict=True)
+    monkeypatch.setattr(wizard, "probe", lambda args, role: True)
+    states["sensor"]["State"] = "exited"
+    assert not wizard.diagnose([], strict=True)
+    states["sensor"]["State"] = "running"
+    monkeypatch.setattr(wizard, "docker", lambda *args, **kw: "wrong-sensor")
+    assert not wizard.diagnose([], strict=True)
+    monkeypatch.setattr(wizard, "docker", lambda *args, **kw: "sensor-1")
+    monkeypatch.setattr(wizard, "database_checks", lambda **kw: [])
+    assert wizard.diagnose([], strict=True)
+
+
+@pytest.mark.parametrize("value", ["other", "x" * 81])
+def test_config_drift_and_explicit_repair(tmp_path, monkeypatch, value):
+    monkeypatch.chdir(tmp_path)
+    wizard.configure(*interview(monkeypatch, [""] * 6))
+    wizard.remember()
+    env = wizard.ROOT / ".env"
+    original = env.read_bytes()
+    env.write_bytes(original + b"SENSOR_ID=" + value.encode() + b"\n")
+    with pytest.raises(wizard.SetupError, match="drift"):
+        wizard.check_drift()
+    monkeypatch.setattr(wizard, "yes", lambda _: False)
+    wizard.repair()
+    assert env.read_bytes() != original
+    calls = []
+    monkeypatch.setattr(wizard, "yes", lambda _: True)
+    monkeypatch.setattr(wizard, "compose", lambda refresh: [])
+    monkeypatch.setattr(wizard, "start", lambda args, force: calls.append(force))
+    monkeypatch.setattr(wizard, "diagnose", lambda args, strict, **kw: strict)
+    wizard.repair()
+    assert calls == [True] and env.read_bytes() == original
+    wizard.check_drift()
+
+
+def test_reconfigure_rollback(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    old = interview(monkeypatch, [""] * 6)
+    wizard.configure(*old)
+    wizard.remember()
+    files = [wizard.ROOT / name for name in (".env", "settings.json", "secrets/typesafe_api_key")]
+    before = [p.read_bytes() for p in files]
+    monkeypatch.setattr(wizard, "compose", lambda refresh=True: [])
+    monkeypatch.setattr(wizard, "docker", lambda *a, **kw: "ingress sensor control")
+    calls = []
+    monkeypatch.setattr(wizard, "start", lambda args, force: calls.append(force))
+    monkeypatch.setattr(wizard, "diagnose", lambda args, strict, **kw: False)
+    with pytest.raises(wizard.SetupError, match="restored"):
+        wizard.reconfigure(
+            {"DECOY_ORG_NAME": "Other"}, {"typesafe_api_key": "fixture"}, {"receiver": "none"}
+        )
+    assert calls == [True, True] and [p.read_bytes() for p in files] == before
+    wizard.check_drift()
+
+
+def test_doctor_cef_exit_status_and_redaction(monkeypatch, capsys):
+    monkeypatch.setattr(wizard.sys, "argv", ["install", "doctor", "--cef"])
+
+    def failed(cmd):
+        assert cmd == "doctor"
+        print("diagnostic detail")
+        raise SystemExit(1)
+
+    monkeypatch.setattr(wizard, "dispatch", failed)
+    with pytest.raises(SystemExit) as exc:
+        wizard.main()
+    assert exc.value.code == 1
+    assert (
+        capsys.readouterr().out
+        == "CEF:0|Decoyloom|Host|1|system.health_check_failed|health_check_failed|8|\n"
+    )
+    monkeypatch.setattr(wizard, "dispatch", lambda cmd: None)
+    wizard.main()
+    assert "system.healthy" in capsys.readouterr().out
+
+
+def test_repair_never_replaces_bad_credentials(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    wizard.configure(*interview(monkeypatch, [""] * 6))
+    file = wizard.ROOT / "secrets/read_token"
+    file.chmod(0o640)
+    with pytest.raises(wizard.SetupError, match="Unsafe"):
+        wizard.repair()
+    file.unlink()
+    with pytest.raises(wizard.SetupError, match="Missing"):
+        wizard.repair()
+    assert not file.exists()
+
+
+def test_database_health_checks(tmp_path, monkeypatch):
+    from datetime import UTC, datetime
+
+    from decoyloom.config import Settings
+    from decoyloom.outbox import Outbox
+    from decoyloom.store import Store
+
+    monkeypatch.chdir(tmp_path)
+    wizard.configure(*interview(monkeypatch, [""] * 6))
+    settings = Settings(
+        db_path="installation/data/control/events.db",
+        spool_path="installation/data/sensor/spool.db",
+    )
+    store = Store(settings)
+    box = Outbox(settings)
+    try:
+        assert "heartbeat" in " ".join(wizard.database_checks())
+        with store.db:
+            store.db.execute(
+                "INSERT INTO sensor_delivery VALUES(?,?,0,0,0,1,0)",
+                ("sensor-1", datetime.now(UTC).isoformat()),
+            )
+        assert wizard.database_checks() == []
+        with box.db:
+            box.db.execute("INSERT INTO pending(payload) VALUES ('{}')")
+        assert "backlog" in " ".join(wizard.database_checks())
+        assert not wizard.database_checks(activating=True)
+        with store.db:
+            store.db.execute("UPDATE sensor_delivery SET received_at='2000-01-01T00:00:00Z'")
+        assert "heartbeat" in " ".join(wizard.database_checks(activating=True))
+    finally:
+        store.close()
+        box.close()
+
+
+def test_sensor_identity_change_requires_confirmation(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    wizard.configure(*interview(monkeypatch, [""] * 6))
+    before = (wizard.ROOT / ".env").read_bytes()
+    monkeypatch.setattr(wizard.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(wizard, "yes", lambda _: False)
+    monkeypatch.setattr(wizard, "docker", lambda *a, **kw: "unix:///var/run/docker.sock")
+    if wizard.os.getuid() == 0 or wizard.os.getgid() == 0:
+        pytest.skip("The installer requires a non-root account")
+    wizard.ROOT.chmod(0o700)
+    wizard.dispatch("configure", "different")
+    assert (wizard.ROOT / ".env").read_bytes() == before

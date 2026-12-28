@@ -226,6 +226,9 @@ async def test_management_mcp_read_only_interoperability(settings):
             "get_session_chains",
         }
         assert all(t.annotations.read_only_hint for t in result.tools)
+        overview = await client.call_tool("get_intelligence", {})
+        assert overview.structured_content["operations"]["control_worker_retries"] == []
+        assert overview.structured_content["operations"]["overdue_investigations"] == 0
         response = await client.call_tool("list_alerts", {"limit": 10})
         assert not response.is_error
         assert response.structured_content["items"][0]["rule"] == "canary_reused"
@@ -503,3 +506,35 @@ async def test_jev_session_advisory_through_management_mcp(settings):
         assert result["escalation"] == "observe"
         assert store.page("alerts") == before
     store.close()
+
+
+def test_control_worker_retry_is_private_and_redacted(settings, monkeypatch):
+    import asyncio
+    import threading
+
+    from decoyloom import recovery
+
+    app = create_control(replace(settings, agent_provider="local"))
+    recovered = threading.Event()
+    calls = 0
+
+    async def serve():
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError("never-include-this")
+        recovered.set()
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(app.state.investigator, "serve", serve)
+    monkeypatch.setattr(recovery, "delay", lambda attempt: 0)
+    with TestClient(app) as client:
+        assert recovered.wait(3)
+        assert client.get("/v1/intelligence").status_code == 401
+        result = client.get("/v1/intelligence", headers=auth(settings.read_token))
+        assert result.status_code == 200 and "never-include-this" not in result.text
+        operations = result.json()["operations"]
+        assert operations["investigator_enabled"]
+        (row,) = operations["control_worker_retries"]
+        assert row["role"] == "investigator" and row["event"] == "worker_retry"
+        assert set(row) == {"role", "event", "at", "wait_seconds"}

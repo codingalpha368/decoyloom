@@ -82,7 +82,7 @@ def build_management(reader):
 
     @server.tool(annotations=READ_ONLY, structured_output=True)
     async def get_intelligence(minutes: int = 60) -> dict:
-        """Show sensor delivery status and summarize requests, sources, alerts and links over 1–1440 minutes."""
+        """Show delivery, control worker retries and investigator backlog. Summarize requests, sources, alerts and links over 1–1440 minutes."""
         if not 1 <= minutes <= 1440:
             raise ValueError("Invalid time window")
         return await reader("/v1/intelligence", {"minutes": minutes})

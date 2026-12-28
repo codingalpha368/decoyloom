@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+from collections import deque
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Query, Response
@@ -68,6 +69,7 @@ def create_control(settings: Settings | None = None, evaluator=None):
     analyzer = Analyzer(settings, store, evaluator)
     investigator = Orchestrator(store)
     architect = Architect(store)
+    retries = deque(maxlen=32)
 
     async def read(path, params):
         if path == "/v1/deception-plans":
@@ -81,7 +83,19 @@ def create_control(settings: Settings | None = None, evaluator=None):
             except ValueError as exc:
                 raise HTTPException(422, "Invalid report page") from exc
         if path == "/v1/intelligence":
-            return store.intelligence(**params)
+            result = store.intelligence(**params)
+            with store.lock:
+                pending, overdue = store.db.execute(
+                    "SELECT count(*), count(*) FILTER (WHERE julianday(queued) < "
+                    "julianday('now','-5 minutes')) FROM agent_jobs WHERE report IS NULL"
+                ).fetchone()
+            result["operations"] = {
+                "control_worker_retries": list(retries),
+                "investigator_enabled": settings.agent_provider != "off",
+                "pending_investigations": pending,
+                "overdue_investigations": overdue,
+            }
+            return result
         if path == "/v1/intel/stix":
             try:
                 return export_window_bundle(store, **params)
@@ -175,11 +189,17 @@ def create_control(settings: Settings | None = None, evaluator=None):
         async with mcp_app.router.lifespan_context(mcp_app):
             tasks = []
             if settings.jev_enabled:
-                tasks.append(asyncio.create_task(keep_running("jev", worker)))
+                tasks.append(asyncio.create_task(keep_running("jev", worker, retries=retries)))
             if settings.agent_provider != "off":
-                tasks.append(asyncio.create_task(keep_running("investigator", investigator.serve)))
+                tasks.append(
+                    asyncio.create_task(
+                        keep_running("investigator", investigator.serve, retries=retries)
+                    )
+                )
             if settings.architect_mode != "off":
-                tasks.append(asyncio.create_task(keep_running("architect", architect.serve)))
+                tasks.append(
+                    asyncio.create_task(keep_running("architect", architect.serve, retries=retries))
+                )
             try:
                 yield
             finally:

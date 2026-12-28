@@ -11,7 +11,7 @@ reviewed checkout or a verified release archive in a private directory.
 ```
 
 From a checkout with uv, `uv run --frozen decoyloom install` invokes the same
-wizard. Replace `install` with `status`, `doctor`, `configure`, `upgrade`,
+wizard. Replace `install` with `status`, `doctor`, `repair`, `configure`, `upgrade`,
 `start`, `stop`, `forward`, `chatgpt-status` or `chatgpt-logout`.
 The [workstation](WORKSTATION.md) is a separate installation mode.
 
@@ -82,7 +82,8 @@ only in a trusted management client. Never send it to the decoy.
 
 | Command | Effect |
 |---|---|
-| `./install.sh doctor` | Check service health, free space and internal credential files. |
+| `./install.sh doctor` | Check services, credentials, configuration, databases, delivery and investigator backlog. |
+| `./install.sh repair` | Restore the saved wizard environment and recreate services after confirmation. |
 | `./install.sh configure` | Repeat all selections and re-enter enabled provider keys. Recreate services. |
 | `./install.sh stop` | Stop services while preserving evidence and keys. |
 | `./install.sh start` | Start using the installed image. |
@@ -141,10 +142,13 @@ network access. Cloud analysis requires connectivity.
 The standard Compose services supervise their own application processes.
 After an unexpected exit, the affected service starts a replacement. A
 loopback health probe starts after five seconds, then repeats about every
-ten seconds with a two-second timeout. After three consecutive failed probes,
+five seconds with a two-second timeout. After a failure the next probe
+starts two seconds after the previous one finishes. After three consecutive failed probes,
 the supervisor requests a graceful stop, allows six seconds for shutdown,
-then terminates a stuck child before starting another. Docker's existing
-restart policy covers a container exit. An explicit stop remains stopped.
+then terminates a stuck child before starting another. Docker's restart policy covers unexpected container exits. Both
+`docker kill` and an explicit stop may leave the container stopped.
+Use `./install.sh start` to resume a stopped wizard stack. The wizard never
+runs a host watchdog that would override maintenance stops.
 
 Delivery, investigator, architect and Jev tasks restart independently if
 their loops unexpectedly exit. Retries back off from two seconds to a
@@ -153,9 +157,41 @@ An isolated request error or provider outage does not trigger a stack reset.
 In-memory MCP sessions may need to reconnect after a service restart.
 A queued event that has not reached persistent storage may be lost.
 
-Run `./install.sh doctor` for current service health, low disk space and
-missing or incorrectly permissioned internal secrets. Failed Compose startup
-runs these checks automatically and retries once for a recovering dependency.
+### Health and recovery commands
+
+Run `./install.sh doctor` from the wizard checkout. Zero means all local checks
+passed. Any failure returns nonzero. The command checks Docker state, a fresh
+HTTP request inside each container, available disk space, internal credential
+ownership and permissions, the running sensor ID and both SQLite write locks.
+It also flags a missing or degraded heartbeat, a heartbeat older than 45 seconds,
+pending delivery, quarantine or overflow history, and enabled investigator
+jobs pending over five minutes. A temporary backlog can clear on its own.
+Review history before considering any cleanup. No test event is submitted.
+
+`./install.sh doctor --cef` prints one fixed CEF record to stdout and sends
+human diagnostics to stderr. It never contacts a collector. The authenticated
+`GET /v1/intelligence` and management MCP `get_intelligence` include an
+`operations` section with investigator backlog and the last 32 control worker
+retries since process startup. This history resets when control restarts.
+
+After successful activation, the wizard saves a private
+`installation/.last-good.env`. Older wizard installations establish this
+snapshot at the next successful start or upgrade. Direct edits are blocked
+before subsequent wizard starts, upgrades and configuration changes.
+Raw Docker commands bypass these checks. Use `./install.sh configure` to
+change settings. Set a new sensor ID with
+`./install.sh configure --sensor-id lab-east` and confirm the identity change.
+Review all settings again. Existing evidence keeps its old IDs.
+
+If settings drift, run `./install.sh repair` after reviewing the cause. It
+requires confirmation, restores the saved environment and recreates all
+three services, including intentionally stopped ones. Missing or unsafe
+internal credentials require manual restoration from a trusted private backup.
+Repair never rotates credentials. Failed wizard reconfiguration attempts
+to restore the previous settings, provider key files and Compose definitions.
+OAuth grants, external actions and database writes cannot be rolled back.
+Failed Compose startup retries once for a recovering dependency.
+
 For process exit codes and retry timing, inspect only the recovery records
 from the installation directory's parent on the private host.
 

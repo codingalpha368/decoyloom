@@ -9,7 +9,7 @@ import time
 from datetime import UTC, datetime
 
 PORTS = {"ingress": 8080, "sensor": 8080, "control": 8081}
-INTERVAL = 10
+INTERVAL = 5
 STABLE = 300
 
 
@@ -31,7 +31,7 @@ def record(role, event, **fields):
     )
 
 
-async def keep_running(role, worker):
+async def keep_running(role, worker, *, retries=None):
     """Retry long-lived tasks independently. Cancellation always propagates."""
     attempts = 0
     while True:
@@ -44,6 +44,15 @@ async def keep_running(role, worker):
         if time.monotonic() - started >= STABLE:
             attempts = 0
         attempts += 1
+        if retries is not None:
+            retries.append(
+                {
+                    "role": role,
+                    "event": "worker_retry",
+                    "at": datetime.now(UTC).isoformat(timespec="seconds"),
+                    "wait_seconds": delay(attempts),
+                }
+            )
         record(role, "worker_retry", reason=reason, wait=delay(attempts))
         await asyncio.sleep(delay(attempts))
 
@@ -109,6 +118,7 @@ async def supervise(role, host, stop):
                         attempts = 0
                 else:
                     failed += 1
+                    pause = min(INTERVAL, 2)
                     ready = None
                     if failed >= 3:
                         reason = "failed_health_checks"
