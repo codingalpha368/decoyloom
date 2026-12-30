@@ -640,6 +640,9 @@ def create_sensor(settings: Settings | None = None):
 
     def project_overview(payload, marker):
         references = outbox.project_context(marker)
+        recent = outbox.recent_documents(marker)
+        if recent and payload.get("projects"):
+            payload["recent_documents"] = recent
         if references and payload.get("projects"):
             payload["reference_material"] = references
         return payload
@@ -860,15 +863,10 @@ def create_sensor(settings: Settings | None = None):
         target = legacy if scope.get("hp.legacy") else mcp_app
         await target(scope, receive, send)
 
-    async def delivery():
-        while True:
-            await outbox.flush()
-            await asyncio.sleep(1)
-
     @asynccontextmanager
     async def lifespan(app):
         async with mcp_app.router.lifespan_context(mcp_app), legacy.router.lifespan_context(legacy):
-            task = asyncio.create_task(keep_running("delivery", delivery))
+            task = asyncio.create_task(keep_running("delivery", outbox.deliver))
             try:
                 yield
             finally:

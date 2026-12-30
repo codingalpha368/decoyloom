@@ -228,7 +228,7 @@ def create_control(settings: Settings | None = None, evaluator=None):
         @app.get("/metrics", include_in_schema=False)
         def metrics():
             return Response(
-                render_metrics(store),
+                render_metrics(store, retries),
                 headers={
                     "Content-Type": "text/plain; version=0.0.4; charset=utf-8",
                     "Cache-Control": "no-store",

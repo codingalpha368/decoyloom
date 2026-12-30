@@ -1,4 +1,4 @@
-"""Descriptive cross-sensor comparisons. These never create evidence links."""
+"""Descriptive session comparisons. These never create evidence links."""
 
 import json
 import re
@@ -85,36 +85,46 @@ def _signature(db, row):
 
 
 def compare(db, sid):
+    return comparisons(db, sid)[0]
+
+
+def comparisons(db, sid):
     row = db.execute(
         "SELECT * FROM events WHERE session_id=? AND kind='canary.reused' ORDER BY id DESC LIMIT 1",
         (sid,),
     ).fetchone()
     root = _signature(db, row) if row else None
     if not root:
-        return None
+        return None, None
     signature, events = root
-    matches = []
+    remote, local = [], []
     seen = {sid}
     candidates = db.execute(
         "SELECT * FROM events INDEXED BY reuse_recent WHERE kind='canary.reused' ORDER BY id DESC LIMIT 33"
     ).fetchall()
     for candidate in candidates[:32]:
         other = candidate["session_id"]
-        if not other or other in seen or candidate["sensor_id"] == row["sensor_id"]:
+        if not other or other in seen:
             continue
         result = _signature(db, candidate)
         if result and result[0] == signature:
             seen.add(other)
+            matches = local if candidate["sensor_id"] == row["sensor_id"] else remote
             matches.append({"session_id": other, "events": result[1]})
-    if not matches:
-        return None
-    return {
-        "canary_type": signature[0],
-        "issued_surface": signature[1],
-        "reuse_surface": signature[2],
-        "steps": signature[3],
-        "events": events,
-        "matches": matches[:5],
-        "truncated": len(candidates) > 32 or len(matches) > 5,
-        "actor_identity": "not_established",
-    }
+
+    def describe(matches):
+        if not matches:
+            return None
+        return {
+            "canary_type": signature[0],
+            "issued_surface": signature[1],
+            "reuse_surface": signature[2],
+            "steps": signature[3],
+            "events": events,
+            "matches": matches[:5],
+            "truncated": len(candidates) > 32 or len(matches) > 5,
+            "actor_identity": "not_established",
+            "alternative_explanations": ["shared_client_defaults", "independent_replay"],
+        }
+
+    return describe(remote), describe(local)

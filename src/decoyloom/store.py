@@ -638,7 +638,7 @@ class Store:
             report = investigations.report(self.db, session_id)
             evidence_links = links.page(self.db, session_id)
             campaign = links.campaign(self.db, session_id)
-            similar_workflows = workflows.compare(self.db, session_id)
+            similar_workflows, recurrence = workflows.comparisons(self.db, session_id)
             canary_chains = chains.session_chains(self.db, session_id)
             events = self.db.execute(
                 "SELECT id, observed_at, kind, data FROM events WHERE session_id=? AND kind='network.request' "
@@ -655,6 +655,7 @@ class Store:
             **behavior.interaction_profile(observations, story),
             "window_truncated": len(events) > 256,
         }
+        report["same_sensor_workflows"] = recurrence
         item["investigation"] = report
         item["document_behavior"] = {**story, "window_truncated": len(events) > 256}
         item["evidence_links"] = evidence_links

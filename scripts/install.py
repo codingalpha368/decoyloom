@@ -1,7 +1,9 @@
 """Private, loopback-only Compose installer. Requires no Python packages."""
 
 import argparse
+import fcntl
 import getpass
+import hashlib
 import json
 import os
 import re
@@ -16,6 +18,7 @@ import time
 import tomllib
 import warnings
 from contextlib import closing, redirect_stdout
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -292,7 +295,25 @@ def check_drift():
         )
 
 
+def fingerprint():
+    names = (".env", "compose.yaml", "advisor.yaml", "chatgpt.yaml", "settings.json")
+    return {
+        name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        for name in names
+        if (ROOT / name).exists()
+    }
+
+
+def image_id():
+    digest = docker("image", "inspect", IMAGE, "--format", "{{.Id}}", capture=True).strip()
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        raise SetupError("Unable to identify the installed image.")
+    return digest
+
+
 def remember():
+    snapshot = {"version": 1, "files": fingerprint(), "image": image_id()}
+    write(ROOT / ".guardian.json", json.dumps(snapshot))
     write(baseline(), (ROOT / ".env").read_text())
 
 
@@ -312,7 +333,7 @@ def probe(args, role):
         return False
 
 
-def database_checks(*, activating=False):
+def database_checks(*, activating=False, since=None):
     problems = []
     for role, name in (("sensor", "spool.db"), ("control", "events.db")):
         path = ROOT / "data" / role / name
@@ -333,14 +354,22 @@ def database_checks(*, activating=False):
                     ).fetchone()
                     if pending and not activating:
                         problems.append("Sensor delivery backlog.")
-                    if not activating and (dead or not overflow or overflow[0]):
-                        problems.append("Sensor quarantine or overflow history. Review evidence.")
+                    if not activating and overflow and overflow[0]:
+                        print("Warning: historical sensor overflow. Review evidence.")
+                    if not activating and (dead or not overflow):
+                        problems.append("Sensor quarantine or missing counter. Review evidence.")
                 else:
-                    fresh = db.execute(
-                        "SELECT 1 FROM sensor_delivery WHERE sensor_id=? AND failed=0 "
-                        "AND (julianday('now')-julianday(received_at))*86400 BETWEEN -1 AND 45",
-                        (expected_sensor(),),
-                    ).fetchone()
+                    deadline = time.monotonic() + (35 if since else 0)
+                    while True:
+                        fresh = db.execute(
+                            "SELECT 1 FROM sensor_delivery WHERE sensor_id=? AND failed=0 "
+                            "AND pending < 10000 AND julianday(received_at)>=julianday(?) "
+                            "AND (julianday('now')-julianday(received_at))*86400 BETWEEN -1 AND 45",
+                            (expected_sensor(), since or "1970-01-01"),
+                        ).fetchone()
+                        if fresh or time.monotonic() >= deadline:
+                            break
+                        time.sleep(1)
                     if not fresh:
                         problems.append("Expected sensor heartbeat missing, stale or degraded.")
                     if (
@@ -380,7 +409,7 @@ def service_states(args):
     return {row["Service"]: row for row in records}
 
 
-def diagnose(args, *, strict=False, activating=False):
+def diagnose(args, *, strict=False, activating=False, since=None):
     """Report fixed fields only. Startup retry and doctor success are distinct."""
     issue = preflight()
     if issue:
@@ -416,10 +445,67 @@ def diagnose(args, *, strict=False, activating=False):
     if actual.strip() != expected_sensor():
         print("Running sensor identity differs from expected configuration.")
         return False
-    problems = database_checks(activating=activating)
+    problems = database_checks(activating=activating, since=since)
     for problem in problems:
         print(problem)
     return not problems
+
+
+def guardian():
+    """One bounded reconciliation pass. A host timer owns the schedule."""
+    check_drift()
+    manifest = ROOT / ".guardian.json"
+    if not private_file(manifest) or json.loads(manifest.read_text()) != {
+        "version": 1,
+        "files": fingerprint(),
+        "image": image_id(),
+    }:
+        raise SetupError("Guardian configuration mismatch. Review settings before starting.")
+    issue = preflight()
+    if issue:
+        raise SetupError(issue)
+    args = compose(refresh=False)
+    states = service_states(args)
+    roles = ("control", "sensor", "ingress")
+    stopped, unhealthy = [], []
+    for role in roles:
+        row = states.get(role, {})
+        state = row.get("State")
+        if state in ("exited", "created", None):
+            stopped.append(role)
+        elif state == "running" and row.get("Health") == "unhealthy":
+            unhealthy.append(role)
+        elif state != "running" or row.get("Health") != "healthy":
+            # Never race Docker startup or unpause an operator's maintenance.
+            return
+    if not stopped and not unhealthy:
+        return
+    budget = ROOT / ".guardian-attempts"
+    now = time.time()
+    attempts = (
+        [t for t in json.loads(budget.read_text()) if now - t < 900] if budget.exists() else []
+    )
+    if len(attempts) >= 3:
+        raise SetupError("Guardian retry budget exhausted. Check doctor.")
+    write(budget, json.dumps([*attempts, now]))
+    print("CEF:0|Decoyloom|Host|1|system.recovery_started|recovery_started|5|", flush=True)
+    if unhealthy:
+        docker(*args, "restart", "--no-deps", *unhealthy)
+    docker(
+        *args,
+        "up",
+        "-d",
+        "--no-recreate",
+        "--no-build",
+        "--pull",
+        "never",
+        "--wait",
+        "--wait-timeout",
+        "150",
+    )
+    if not diagnose(args, strict=True, activating=True, since=datetime.now(UTC).isoformat()):
+        raise SetupError("Guardian could not verify recovery. Check doctor.")
+    print("CEF:0|Decoyloom|Host|1|system.recovered|recovered|3|")
 
 
 def repair():
@@ -433,8 +519,8 @@ def repair():
         return
     write(ROOT / ".env", saved.read_text())
     args = compose(refresh=False)
-    start(args, True)
-    if not diagnose(args, strict=True, activating=True):
+    since = start(args, True)
+    if not diagnose(args, strict=True, activating=True, since=since):
         raise SetupError("Repair incomplete. Check doctor before resuming.")
     print("Saved settings restored. Health checks passed.")
 
@@ -460,6 +546,7 @@ def start(args, recreate):
         print("Giving the service supervisor time to recover. Retrying startup once.")
         time.sleep(15)
         docker(*(arg for arg in command if arg != "--force-recreate"))
+    return datetime.now(UTC).isoformat()
 
 
 def forward(options):
@@ -550,9 +637,7 @@ def upgrade():
     services = set(running.split())
     if services and services != {"sensor", "control", "ingress"}:
         raise SetupError("Repair or stop the partial stack before upgrading.")
-    image = docker("image", "inspect", IMAGE, "--format", "{{.Id}}", capture=True).strip()
-    if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
-        raise SetupError("Unable to identify the installed image.")
+    image = image_id()
     backup = "decoyloom:rollback-" + secrets.token_hex(8)
     docker("image", "tag", image, backup)
     activating = False
@@ -560,8 +645,8 @@ def upgrade():
         load_image()
         args = compose()
         activating = True
-        start(args, False)
-        if not diagnose(args, strict=True, activating=True):
+        since = start(args, False)
+        if not diagnose(args, strict=True, activating=True, since=since):
             raise SetupError("Post-upgrade checks failed.")
         remember()
     except (OSError, ValueError, KeyError, subprocess.SubprocessError, KeyboardInterrupt):
@@ -606,8 +691,8 @@ def reconfigure(env, files, options):
         configure(env, files, options)
         args = compose()
         activating = True
-        start(args, True)
-        if not diagnose(args, strict=True, activating=True):
+        since = start(args, True)
+        if not diagnose(args, strict=True, activating=True, since=since):
             raise SetupError("Post-configuration checks failed.")
         remember()
     except (OSError, ValueError, KeyError, subprocess.SubprocessError, KeyboardInterrupt):
@@ -643,6 +728,9 @@ def main():
             "status",
             "doctor",
             "repair",
+            "guardian",
+            "maintenance",
+            "self-test",
             "forward",
             "chatgpt-status",
             "chatgpt-logout",
@@ -674,6 +762,31 @@ def main():
 
 
 def dispatch(cmd, sensor_id=None):
+    if cmd == "self-test":
+        if os.getuid() == 0:
+            raise SetupError("Run self-test as a non-root user.")
+        return subprocess.run(
+            ["uv", "run", "--frozen", "python", "scripts/benchmark_local.py", "--outage"],
+            check=True,
+            env={k: os.environ[k] for k in ("PATH", "HOME", "XDG_RUNTIME_DIR") if k in os.environ},
+        )
+    if cmd == "forward":
+        return operate(cmd, sensor_id)
+    # Lock the checkout even during initial installation.
+    handle = os.open(".", os.O_DIRECTORY)
+    try:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            if cmd == "guardian":
+                return
+            raise SetupError("Another installer operation is running.") from None
+        return operate(cmd, sensor_id)
+    finally:
+        os.close(handle)
+
+
+def operate(cmd, sensor_id=None):
     os.umask(0o077)
     if os.getuid() == 0 or os.getgid() == 0:
         raise SetupError("Use a non-root account with Docker access.")
@@ -686,6 +799,12 @@ def dispatch(cmd, sensor_id=None):
         raise SetupError("Installation directory exists. Use configure, start or upgrade.")
     if cmd != "install" and not marker.exists():
         raise SetupError("Run ./install.sh in a clean checkout first.")
+    if cmd in ("maintenance", "stop"):
+        write(ROOT / ".maintenance", "paused")
+        if cmd == "maintenance":
+            return
+    if cmd == "guardian" and os.path.lexists(ROOT / ".maintenance"):
+        return
     print("Decoyloom   /   Private Linux installation   /   127.0.0.1")
     if cmd.startswith("chatgpt-"):
         return chatgpt(cmd.split("-")[1], ROOT / "secrets/chatgpt")
@@ -699,6 +818,12 @@ def dispatch(cmd, sensor_id=None):
     ):
         raise SetupError("Use a local Docker Engine.")
     docker("info", capture=True)
+    if cmd == "guardian":
+        try:
+            return guardian()
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+            print("CEF:0|Decoyloom|Host|1|system.recovery_failed|recovery_failed|8|")
+            raise
     if cmd == "repair":
         return repair()
     if cmd in ("doctor", "start", "upgrade", "configure"):
@@ -770,10 +895,11 @@ def dispatch(cmd, sensor_id=None):
         return docker(*args, "ps" if cmd == "status" else "stop")
     if cmd == "install":
         load_image()
-    start(args, False)
-    if not diagnose(args, strict=True, activating=True):
+    since = start(args, False)
+    if not diagnose(args, strict=True, activating=True, since=since):
         raise SetupError("Startup health checks failed. Run doctor before retrying.")
     remember()
+    (ROOT / ".maintenance").unlink(missing_ok=True)
     print("Healthy. Open http://127.0.0.1:8080/  |  Private MCP http://127.0.0.1:8081/mcp")
     if json.loads(marker.read_text())["receiver"] != "none":
         print("CEF is staged. Run ./install.sh forward separately to confirm delivery.")

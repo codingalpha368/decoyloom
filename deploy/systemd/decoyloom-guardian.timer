@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the private Decoyloom stack every 30 seconds
+
+[Timer]
+OnStartupSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=1s
+Unit=decoyloom-guardian.service
+
+[Install]
+WantedBy=timers.target

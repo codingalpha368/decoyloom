@@ -64,6 +64,7 @@ A reused credential is evidence of an interaction. It cannot identify a person, 
 
 * **Investigate** with [read-only MCP and REST](docs/HEADLESS.md), [STIX export](#rest-evidence-api) or redacted [CEF over HTTPS and TLS syslog](docs/CEF_RECEIVERS.md).
 * **Plan and review** with the [Deception Architect](docs/ARCHITECT.md) and [Investigator](docs/INVESTIGATOR.md). Use local rules, [Continue with ChatGPT](docs/INSTALL.md#continue-with-chatgpt-preview) where eligible, or OpenAI and Claude API keys. [TypeSafe Jev](#optional-jev-analysis) provides optional post-session advice. Deterministic alerts work offline.
+* **Check recovery** with `./install.sh self-test` in a disposable loopback lab. The optional [Guardian timer](docs/INSTALL.md#guardian-host-timer) also restores stopped wizard services.
 * **Recover automatically** from process exits, stuck HTTP services and background worker failures. [Troubleshooting guide](docs/INSTALL.md#automatic-troubleshooting-and-recovery).
 * **Operate privately** on [a Linux VM](#deployment-options), [split hosts](docs/SPLIT_VM.md) or [private cloud infrastructure](docs/CLOUD.md). Explore the [lab walkthrough](docs/END_TO_END_DEMO.md) and [comparison](docs/COMPETITIVE_BENCHMARK.md).
 
@@ -297,3 +298,21 @@ See [Competitive benchmark](docs/COMPETITIVE_BENCHMARK.md) for a factual archite
 ## Contributing and license
 
 See [contribution guidelines](CONTRIBUTING.md) and the [Apache License 2.0](LICENSE).
+
+### Investigation and monitoring updates
+
+Project overviews can show the last two distinct synthetic document previews
+within the active marker window. These are catalog references. Clients sharing
+the same observed context may see the same history.
+
+Private investigation reports include `investigation.same_sensor_workflows`
+alongside cross-sensor `similar_workflows`. Each match cites the three request
+events and synthetic credential reuse. The bounded comparison samples the
+latest 32 reuse events and returns up to five matches per group. Shared client
+defaults or independent replays may explain a match. Similarity does not
+establish identity or change the session label.
+
+Private Prometheus gauges include `decoyloom_delivery_lag_max_ms` over the
+latest 256 events (including clock skew), `decoyloom_investigations_pending`,
+`decoyloom_investigations_overdue` and `decoyloom_worker_retries_buffered`
+(up to 32 entries since control started).
