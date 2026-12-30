@@ -88,6 +88,9 @@ def test_private_metrics_access_and_minimization(settings):
             ).is_success
         now = scrape()
         assert now.keys() == empty.keys()
+        assert now["decoyloom_delivery_lag_max_ms"] >= 0
+        assert now["decoyloom_worker_retries_buffered"] == 0
+        assert now["decoyloom_investigations_overdue"] == 0
         assert now["decoyloom_sensors_current"] == now["decoyloom_sensors_degraded"] == 1
         assert now["decoyloom_sensors_backlog"] == 1
         assert now["decoyloom_max_pending_events"] == 10000

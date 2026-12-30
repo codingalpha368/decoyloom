@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import secrets
@@ -131,6 +132,21 @@ class Outbox:
                     "WHERE marker=? AND expires>? AND focus IS NOT ?",
                     (name, marker, time.time(), name),
                 )
+
+    def recent_documents(self, marker):
+        from .decoy import current_files, document_href
+
+        with self.lock:
+            row = self.db.execute(
+                "SELECT focus,previous_focus FROM markers WHERE marker=? AND expires>?",
+                (marker, time.time()),
+            ).fetchone()
+        catalog = current_files()
+        return [
+            {"id": name, "title": catalog[name]["title"], "href": document_href(name, marker)}
+            for name in (row or ())
+            if name in catalog
+        ]
 
     def project_context(self, marker):
         from .decoy import current_files, current_related, document_href
@@ -373,6 +389,14 @@ class Outbox:
     def _permanent_rejection(self, status):
         return status in (400, 404, 413, 415, 422)
 
+    async def deliver(self):
+        # Reuse connections across batches and yield to visitor requests between them.
+        async with httpx.AsyncClient(timeout=3, trust_env=False, follow_redirects=False) as client:
+            while True:
+                more = await self.flush(client)
+                await self.heartbeat(client)
+                await asyncio.sleep(0.05 if more else 1)
+
     async def flush(self, client=None):
         own = client is None
         if own:
@@ -412,9 +436,9 @@ class Outbox:
                     return
                 with self.lock, self.db:
                     self.db.execute("DELETE FROM pending WHERE id=?", (row[0],))
-            if self.last_error and str(self.last_error).startswith("rejected_"):
-                return
-            self.last_error = None
+            if not str(self.last_error).startswith("rejected_"):
+                self.last_error = None
+            return len(rows) == 100 and self.pending() > 0
         except (httpx.HTTPError, OSError, json.JSONDecodeError, ValueError):
             self.last_error = "collector_unavailable"
         finally:

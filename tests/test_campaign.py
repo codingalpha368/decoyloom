@@ -50,6 +50,9 @@ async def test_context_and_campaign(settings, slug):
         assert not overview(b)
         assert client.get(refs["access-review.json"], headers=b).status_code == 200
         assert overview(a) == refs
+        recent = client.get("/api/projects", headers=a).json()["recent_documents"]
+        assert [doc["id"] for doc in recent] == ["handover-notes.txt"]
+        assert "recent_documents" not in client.get("/api/projects", headers=c).json()
         assert client.get(overview(b)["service-inventory.json"], headers=c).status_code == 200
         with queue.db:
             queue.db.execute("UPDATE markers SET expires=0")
@@ -207,7 +210,7 @@ def test_cross_sensor_similarity_does_not_merge_or_score(settings):
 
         root, ids = run(1, "a")
         baseline = db.get_session(root)
-        run(2, "a")
+        local, local_ids = run(2, "a")
         run(3, "b", route="/api/documents")
         run(4, "c", surface="mcp")
         assert db.get_session(root)["similar_workflows"] is None
@@ -215,6 +218,9 @@ def test_cross_sensor_similarity_does_not_merge_or_score(settings):
         result = db.get_session(root)
         assert not result["campaign"]["links"]
         assert result["features"]["classification"] == baseline["features"]["classification"]
+        repeated = result["investigation"]["same_sensor_workflows"]
+        assert repeated["matches"] == [{"session_id": local, "events": local_ids}]
+        assert repeated["actor_identity"] == "not_established"
         similar = result["similar_workflows"]
         assert similar["events"] == ids
         assert similar["matches"] == [{"session_id": other, "events": other_ids}]

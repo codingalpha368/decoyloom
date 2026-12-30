@@ -236,7 +236,7 @@ def test_upgrade_success_keeps_installed_compose_on_status(tmp_path, monkeypatch
     assert (wizard.ROOT / "compose.yaml").read_text() == "old"
     wizard.upgrade()
     assert (wizard.ROOT / "compose.yaml").read_text() == "new"
-    assert "up" in calls[-2] and calls[-1][:2] == ("image", "rm")
+    assert any("up" in c for c in calls) and calls[-1][:2] == ("image", "rm")
 
 
 def test_doctor_fails_closed_for_stopped_and_hung_services(tmp_path, monkeypatch):
@@ -263,6 +263,7 @@ def test_doctor_fails_closed_for_stopped_and_hung_services(tmp_path, monkeypatch
 def test_config_drift_and_explicit_repair(tmp_path, monkeypatch, value):
     monkeypatch.chdir(tmp_path)
     wizard.configure(*interview(monkeypatch, [""] * 6))
+    monkeypatch.setattr(wizard, "image_id", lambda: "sha256:" + "a" * 64)
     wizard.remember()
     env = wizard.ROOT / ".env"
     original = env.read_bytes()
@@ -286,6 +287,7 @@ def test_reconfigure_rollback(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     old = interview(monkeypatch, [""] * 6)
     wizard.configure(*old)
+    monkeypatch.setattr(wizard, "image_id", lambda: "sha256:" + "a" * 64)
     wizard.remember()
     files = [wizard.ROOT / name for name in (".env", "settings.json", "secrets/typesafe_api_key")]
     before = [p.read_bytes() for p in files]
@@ -383,3 +385,71 @@ def test_sensor_identity_change_requires_confirmation(monkeypatch, tmp_path):
     wizard.ROOT.chmod(0o700)
     wizard.dispatch("configure", "different")
     assert (wizard.ROOT / ".env").read_bytes() == before
+
+
+def test_guardian_limits_and_drift(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    wizard.configure(*interview(monkeypatch, [""] * 6))
+    monkeypatch.setattr(wizard, "image_id", lambda: "sha256:" + "a" * 64)
+    wizard.remember()
+    calls = []
+    monkeypatch.setattr(wizard, "compose", lambda refresh: ["compose"])
+    monkeypatch.setattr(wizard, "docker", lambda *args, **kw: calls.append(args))
+    states = {
+        name: {"State": "running", "Health": "healthy"} for name in ("control", "sensor", "ingress")
+    }
+    monkeypatch.setattr(wizard, "service_states", lambda args: states)
+    monkeypatch.setattr(wizard, "diagnose", lambda args, **kw: bool(kw["since"]))
+    wizard.guardian()
+    assert not calls
+    states["sensor"]["State"] = "paused"
+    wizard.guardian()
+    assert not calls
+    states["sensor"]["State"] = "exited"
+    for _ in range(3):
+        wizard.guardian()
+    assert len(calls) == 3 and all("--no-recreate" in c and "never" in c for c in calls)
+    with pytest.raises(wizard.SetupError, match="budget"):
+        wizard.guardian()
+    monkeypatch.setattr(wizard, "image_id", lambda: "sha256:" + "b" * 64)
+    with pytest.raises(wizard.SetupError, match="mismatch"):
+        wizard.guardian()
+    monkeypatch.setattr(wizard, "image_id", lambda: "sha256:" + "a" * 64)
+    (wizard.ROOT / "compose.yaml").write_text("changed")
+    with pytest.raises(wizard.SetupError, match="mismatch"):
+        wizard.guardian()
+    assert len(calls) == 3
+
+
+def test_guardian_maintenance_precedes_docker(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    wizard.configure(*interview(monkeypatch, [""] * 6))
+    monkeypatch.setattr(wizard, "docker", lambda *a, **kw: pytest.fail("Docker called"))
+    wizard.dispatch("maintenance")
+    wizard.dispatch("guardian")
+
+
+def test_activation_rejects_prior_heartbeat_and_full_queue(tmp_path, monkeypatch):
+    import sqlite3
+    from datetime import UTC, datetime, timedelta
+
+    monkeypatch.chdir(tmp_path)
+    wizard.configure(*interview(monkeypatch, [""] * 6))
+    now = datetime.now(UTC)
+    with sqlite3.connect(wizard.ROOT / "data/control/events.db") as db:
+        db.execute("CREATE TABLE sensor_delivery(sensor_id, failed, received_at, pending)")
+        db.execute("INSERT INTO sensor_delivery VALUES('sensor-1',0,?,0)", (now.isoformat(),))
+        db.commit()
+        ticks = iter(range(0, 1000, 60))
+        monkeypatch.setattr(wizard.time, "monotonic", lambda: next(ticks))
+
+        def stale(since):
+            return "heartbeat" in " ".join(
+                wizard.database_checks(activating=True, since=since.isoformat())
+            )
+
+        assert stale(now + timedelta(seconds=1))
+        assert not stale(now - timedelta(seconds=1))
+        db.execute("UPDATE sensor_delivery SET pending=10000")
+        db.commit()
+        assert stale(now - timedelta(seconds=1))

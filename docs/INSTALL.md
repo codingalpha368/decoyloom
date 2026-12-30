@@ -147,8 +147,7 @@ starts two seconds after the previous one finishes. After three consecutive fail
 the supervisor requests a graceful stop, allows six seconds for shutdown,
 then terminates a stuck child before starting another. Docker's restart policy covers unexpected container exits. Both
 `docker kill` and an explicit stop may leave the container stopped.
-Use `./install.sh start` to resume a stopped wizard stack. The wizard never
-runs a host watchdog that would override maintenance stops.
+Use `./install.sh start` to resume a stopped wizard stack. Guardian is opt-in. The wizard stop command pauses Guardian before stopping services.
 
 Delivery, investigator, architect and Jev tasks restart independently if
 their loops unexpectedly exit. Retries back off from two seconds to a
@@ -157,6 +156,57 @@ An isolated request error or provider outage does not trigger a stack reset.
 In-memory MCP sessions may need to reconnect after a service restart.
 A queued event that has not reached persistent storage may be lost.
 
+### Guardian host timer
+
+For a single wizard installation on Linux, `./install.sh guardian` performs
+one check. Run `./install.sh start` first to record the verified image ID and
+configuration hashes. Review the installed Compose files first. The snapshot
+detects drift and assumes a trusted local operator and Docker daemon.
+
+To opt in to continuous checks, use the supplied systemd user units. The example
+expects a checkout at `~/decoyloom`. Adjust both paths in the copied service
+before enabling the timer if your installation lives elsewhere.
+
+```sh
+mkdir -p ~/.config/systemd/user
+cp deploy/systemd/decoyloom-guardian.* ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now decoyloom-guardian.timer
+journalctl --user -u decoyloom-guardian.service -n 30
+```
+
+The timer runs while your user manager is active. It checks about 30 seconds
+after the last run finishes. A raw Docker stop is treated as an outage.
+Guardian starts stopped or missing services from the local image and restarts
+unhealthy ones. It skips paused and starting stacks. It refuses image or
+configuration drift, unsafe internal credentials and low disk space. Three
+interventions in 15 minutes exhaust the rolling budget. Inspect doctor and
+the journal before intervening. Local CEF lines describe recovery attempts
+and outcomes. No collector is contacted by Guardian itself.
+
+Run `./install.sh maintenance` before manual Docker work or use
+`./install.sh stop` to pause Guardian and stop all services. Resume with
+`./install.sh start`. To remove automatic checks run
+`systemctl --user disable --now decoyloom-guardian.timer` and let an active
+check finish. Custom Compose projects need their own service definitions
+and checks. Never point these units at an unrelated deployment.
+
+After Compose reports healthy, activation waits up to 35 seconds for a
+new, successful heartbeat from the expected sensor with queue capacity.
+Recovery time includes service startup and this verification period.
+The sensor reuses HTTP connections and waits 50 ms between successful full
+batches with more queued events. Idle and unsuccessful passes wait one second.
+
+### Disposable self-test
+
+Run `./install.sh self-test` with Docker Compose and uv. The test builds
+a temporary image, uses a separate project, temporary credentials and random
+loopback ports, and removes its stack afterwards. Dependency downloads may
+require internet access. It runs the demo, replay, canary and file checks,
+pauses its own sensor, and verifies stale delivery and recovery. No provider
+keys, production evidence or external collectors are used. Allow several
+minutes. Use doctor to check the actual wizard installation.
+
 ### Health and recovery commands
 
 Run `./install.sh doctor` from the wizard checkout. Zero means all local checks
@@ -164,9 +214,9 @@ passed. Any failure returns nonzero. The command checks Docker state, a fresh
 HTTP request inside each container, available disk space, internal credential
 ownership and permissions, the running sensor ID and both SQLite write locks.
 It also flags a missing or degraded heartbeat, a heartbeat older than 45 seconds,
-pending delivery, quarantine or overflow history, and enabled investigator
+pending delivery, quarantine, and enabled investigator
 jobs pending over five minutes. A temporary backlog can clear on its own.
-Review history before considering any cleanup. No test event is submitted.
+Historical overflow generates a warning without permanently failing doctor. Review history before considering any cleanup. No test event is submitted.
 
 `./install.sh doctor --cef` prints one fixed CEF record to stdout and sends
 human diagnostics to stderr. It never contacts a collector. The authenticated

@@ -87,3 +87,26 @@ async def test_delivery_failure(settings, monkeypatch):
     assert box.snapshot()["overflow"] == box.snapshot()["quarantined"] == 1
     assert box.pending() == 0
     box.close()
+
+
+async def test_backlog_fast_path_preserves_order_and_backs_off(settings):
+    box = Outbox(settings)
+    seen = []
+
+    def accept(request):
+        seen.append(json.loads(request.content)["sequence"])
+        return httpx.Response(200 if len(seen) != 101 else 503)
+
+    try:
+        for i in range(102):
+            box.emit({"source_ip": "192.0.2.1", "request_id": str(i)}, "network.request", {})
+        async with httpx.AsyncClient(transport=httpx.MockTransport(accept)) as client:
+            assert await box.flush(client)
+            assert box.pending() == 2
+            assert not await box.flush(client)
+            assert box.pending() == 2
+            assert not await box.flush(client)
+            assert box.pending() == 0
+        assert seen == [*range(1, 102), 101, 102]
+    finally:
+        box.close()
